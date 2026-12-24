@@ -1,0 +1,103 @@
+.timeline {
+  height: 100%;
+  padding: 6px 24px 24px;
+}
+.scroller {
+  height: 100%;
+  overflow: auto;
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.chart {
+  --name-width: 290px;
+  position: relative;
+  width: calc(var(--name-width) + var(--day) * var(--days));
+  min-width: 100%;
+  /* Weekends. */
+  background: repeating-linear-gradient(
+      90deg,
+      transparent 0 calc(var(--day) * 5),
+      rgb(19 32 43 / 0.035) calc(var(--day) * 5) calc(var(--day) * 7)
+    )
+    var(--name-width) 0;
+}
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  height: 62px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.corner {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  width: var(--name-width);
+  flex: none;
+  padding: 0 16px;
+  background: var(--surface);
+}
+.scale {
+  position: relative;
+  flex: 1;
+}
+.month {
+  position: absolute;
+  top: 9px;
+  overflow: clip;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.month span {
+  position: sticky;
+  left: calc(var(--name-width) + 6px);
+  padding: 0 6px;
+}
+.week {
+  position: absolute;
+  bottom: 8px;
+  padding-left: 6px;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.todayLabel {
+  position: absolute;
+  bottom: 5px;
+  left: calc(var(--today) + var(--day) / 2);
+  padding: 2px 9px;
+  border-radius: 11px;
+  background: var(--late);
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  transform: translateX(-50%);
+}
+.todayLine {
+  position: absolute;
+  top: 62px;
+  bottom: 0;
+  left: calc(var(--name-width) + var(--today) + var(--day) / 2 - 1px);
+  width: 2px;
+  background: var(--late);
+  opacity: 0.55;
+}
+.undatedHeading {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.undatedHeading span {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  display: block;
+  width: var(--name-width);
+  padding: 26px 20px 8px;
+  background: var(--surface);
+  box-shadow: 1px 0 var(--line);
+}

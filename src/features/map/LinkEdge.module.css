@@ -1,0 +1,43 @@
+.link,
+.partial,
+.head {
+  stroke: #8496a5;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.head {
+  fill: none;
+}
+.partial {
+  stroke-dasharray: 7 6;
+}
+.remove {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink-soft);
+  box-shadow: var(--shadow-card);
+  opacity: 0;
+  pointer-events: all;
+  transform: scale(0.7);
+  transition:
+    opacity 0.15s,
+    transform 0.2s var(--ease),
+    background 0.15s,
+    color 0.15s;
+}
+.remove[data-visible="true"],
+.remove:focus-visible {
+  opacity: 1;
+  transform: none;
+}
+.remove:hover {
+  background: var(--late);
+  color: white;
+}

@@ -1,0 +1,130 @@
+# Product
+
+What the app does today, and the rules it follows. Update it with every change of behavior.
+
+## Vocabulary
+
+| Word        | Meaning                                                                                |
+| ----------- | -------------------------------------------------------------------------------------- |
+| **Place**   | Where works happen: House, Land, and any other. Has a title, a color and notes.        |
+| **Project** | A set of steps in a place. Has a title, notes and an optional due date.                |
+| **Step**    | A piece of work. Has a title, notes, a status, two amounts, a due date and a duration. |
+| **Link**    | "This must be finished before that starts", between two projects or two steps.         |
+| **Blocker** | What comes first in a link. It is _pending_ until it is done.                          |
+
+## Moving around
+
+- Three views of the same plan: **Map**, **Timeline**, **To do**.
+- Tabs filter any view by place, or show **All places**. The planned and paid totals, with the number
+  of steps without a price, follow the tab.
+- Opening a project shows it on top of the current view. The close button, a click outside, the
+  browser's back button and Escape all go back. Escape first closes an open menu or leaves a field.
+- The view, the place and the open project are in the address, so reloading keeps them.
+
+## Map
+
+- Each project is a card: status, title, place (in All places only), delay and its cause, cost, end
+  date, progress. Without steps, it offers "Add steps".
+- Clicking a card anywhere but on a control opens it.
+- Inside a project, each step is a card with all its fields, editable in place.
+- The **"+"** on the right of a card: a click adds the next card, already linked; dragging it onto
+  another card links them. Links that would go round in circles are refused.
+- Hovering a link shows a trash button that removes it.
+- Cards can be dragged freely, and their positions are kept. **Tidy up** arranges them from left to
+  right in the order of the work.
+- A **dashed arrow** between two projects means that only some of their steps are linked. It is for
+  information, and is removed from the step concerned.
+- **New project** asks for the place, unless a place's tab is open. The new card appears below the
+  others, with the cursor in its title.
+
+## Statuses
+
+The user sets a step to _to do_, _in progress_ or _done_. What is displayed is computed:
+
+| Displayed       | Step                                       | Project                                                                |
+| --------------- | ------------------------------------------ | ---------------------------------------------------------------------- |
+| **Blocked**     | To do, and something before it is not done | Something before it is not done, or none of its steps can move forward |
+| **Ready**       | To do, and nothing blocks it               | Not started, nothing blocks it                                         |
+| **In progress** | Set by the user                            | At least one step started                                              |
+| **Done**        | Set by the user                            | All steps done, and there is at least one                              |
+
+What blocks a project blocks all of its steps.
+
+### Blocked steps
+
+| Everything before it is     | In progress | Done |
+| --------------------------- | ----------- | ---- |
+| at least partly not started | no          | no   |
+| started, not all done       | yes         | no   |
+| done                        | yes         | yes  |
+
+- Going back to "to do" is always possible.
+- A project counts as started once one of its steps is.
+- Impossible choices are greyed out in the menu, under "Waiting for ...".
+
+## Links between projects
+
+- **Project to project**: drawn on the map of projects.
+- **Step to a step of another project**: from the step's "⋯" menu, "Wait for another project's step…".
+  The card then says "Waits for ..." and the other one "Unlocks ...", each with a button to remove it.
+- Anything that would create a deadlock is refused, including one spanning both levels: a step of A
+  waiting for a step of B while B as a whole waits for A.
+
+## Budget
+
+- Each step has an estimate and a paid amount, both optional. An empty amount means "not known yet",
+  never zero.
+- The planned cost of an unfinished step is its estimate, or what was paid if that is already more.
+  A finished step costs what was paid, or its estimate if no payment was entered.
+- A step with neither amount counts as "without a price".
+- Amounts are in euros, stored in cents. Both `1,250.50` and `1 250,50` are understood.
+
+## Dates and delays
+
+- A step has an optional due date and an optional duration, in calendar days. A project has an
+  optional due date.
+- Dates never move by themselves: the app shows the conflict and the user decides.
+- Work is expected to end on its due date, but not before today, nor before what blocks it ends plus
+  its own duration. The difference with the due date is the delay.
+- The delay is worded with its cause: "4 days late because of Electrical wiring", "2 days overdue",
+  or "Needs 3 days more than planned".
+- A project is as late as its latest step, or later if its own due date is missed by more.
+
+## Timeline
+
+- One row per project, expandable to its steps, earliest first. Projects without any date come last,
+  under "No dates yet".
+- Solid bar: a due date was set. Dashed bar: deduced from what comes before. The red part is the
+  expected overrun.
+- Scale in weeks or months, with a line for today. Clicking a bar or a title opens the project.
+
+## To do
+
+Steps that can be worked on now, by due date, in three groups: late, in progress, ready to start. Then
+the projects that still have no steps and are not blocked. Status can be changed from there.
+
+## Places
+
+- The current tab has a pencil to change title, color and notes.
+- Only an empty place can be deleted, and never the last one.
+- **Turn into a place**, in a project's "⋯" menu: each step becomes a project of the new place and
+  keeps its progress, amounts, dates and links, with itself as its only step. What came before the
+  project now comes before its first steps; what waited for it waits for its last ones.
+
+## Signing in
+
+Only online. Cloudflare asks for an email address and sends a code to it, if that address is allowed. The
+app itself has no page for this.
+
+## Saving and undoing
+
+- Everything is saved automatically, about half a second after a change. The app only speaks up when
+  saving fails, and then keeps trying.
+- If the session expires, the app says so and offers to sign in, in another tab. What was not saved yet is
+  then saved by itself.
+- If the plan was changed in another tab or on another device, or the app was updated, this one refuses to save and asks to be
+  reloaded.
+- **Undo** goes back one change at a time, up to 100, with the button at the bottom or Cmd+Z. Letters
+  typed in a row count as one change. Reloading the page forgets what could be undone.
+- Deleting, removing a link and turning a project into a place are immediate: the button then also says
+  what was done. In a text field, Cmd+Z is the browser's own and only undoes typing.

@@ -1,0 +1,42 @@
+.tabs {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.place {
+  display: flex;
+  align-items: center;
+}
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 17px;
+  color: var(--ink-soft);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tab:hover {
+  background: rgb(19 32 43 / 0.06);
+  color: var(--ink);
+}
+.tab:focus-visible {
+  outline-offset: -2px;
+}
+.tab[aria-current] {
+  background: var(--hue);
+  color: white;
+}
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--hue);
+}
+.tab[aria-current] .dot {
+  background: white;
+}

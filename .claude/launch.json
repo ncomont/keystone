@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "keystone-test",
+      "runtimeExecutable": "/bin/sh",
+      "runtimeArgs": [
+        "-c",
+        "PATH=\"$HOME/.local/node/bin:$PATH\" KEYSTONE_DATA_DIR=\"${TMPDIR:-/tmp}/keystone-test\" KEYSTONE_PORT=4311 npm run dev"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "keystone-test-start",
+      "runtimeExecutable": "/bin/sh",
+      "runtimeArgs": [
+        "-c",
+        "PATH=\"$HOME/.local/node/bin:$PATH\" KEYSTONE_DATA_DIR=\"${TMPDIR:-/tmp}/keystone-test\" KEYSTONE_PORT=4311 npm start"
+      ],
+      "port": 4311
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+.card {
+  display: grid;
+  gap: 11px;
+  padding: 14px 18px 10px;
+  border-radius: inherit;
+  background: linear-gradient(color-mix(in srgb, var(--hue) 26%, white), white 100px);
+  cursor: pointer;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-right: -7px;
+}
+.title {
+  width: calc(100% + 12px);
+  margin: 0 -6px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.place {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  color: var(--hue);
+  font-size: 13px;
+  font-weight: 600;
+}
+.facts {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.facts strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0 -8px;
+  padding: 7px 4px 7px 8px;
+  border-radius: var(--radius-s);
+  color: var(--hue);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.open:hover {
+  background: color-mix(in srgb, var(--hue) 9%, white);
+}

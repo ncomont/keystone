@@ -1,0 +1,31 @@
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 190px;
+  padding: 8px 10px;
+  border-radius: var(--radius-s);
+  text-align: left;
+}
+.item:hover:enabled,
+.item:focus-visible {
+  background: var(--field);
+}
+.item[data-destructive="true"] {
+  color: var(--late);
+}
+.item:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.text {
+  flex: 1;
+}
+.heading {
+  max-width: 230px;
+  padding: 8px 10px 4px;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+}

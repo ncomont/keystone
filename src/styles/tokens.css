@@ -1,0 +1,60 @@
+:root {
+  --ink: #13202b;
+  --ink-soft: #556471;
+  --line: rgb(19 32 43 / 0.1);
+  --surface: #ffffff;
+  --field: #f1f4f6;
+  --field-hover: #e8edf0;
+
+  --blocked: #64707c;
+  --ready: #1463d8;
+  --in_progress: #ad5700;
+  --done: #167a45;
+  --late: #cc2f2a;
+
+  --radius-s: 9px;
+  --radius-m: 13px;
+  --radius-l: 20px;
+
+  --shadow-card: 0 1px 2px rgb(19 32 43 / 0.08), 0 8px 24px -6px rgb(19 32 43 / 0.16);
+  --shadow-raised: 0 2px 6px rgb(19 32 43 / 0.1), 0 20px 48px -10px rgb(19 32 43 / 0.32);
+
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Overridden by the color of each place. */
+  --hue: #13202b;
+  --hue-deep: #13202b;
+}
+
+[data-color="clay"] {
+  --hue: #c6532f;
+  --hue-deep: #95351a;
+}
+[data-color="moss"] {
+  --hue: #2f8054;
+  --hue-deep: #1b5a38;
+}
+[data-color="ocean"] {
+  --hue: #2468c9;
+  --hue-deep: #154791;
+}
+[data-color="plum"] {
+  --hue: #8b479a;
+  --hue-deep: #632c70;
+}
+[data-color="amber"] {
+  --hue: #a96a00;
+  --hue-deep: #7b4b00;
+}
+[data-color="teal"] {
+  --hue: #0f7f88;
+  --hue-deep: #085960;
+}
+[data-color="rose"] {
+  --hue: #c53c67;
+  --hue-deep: #912446;
+}
+[data-color="indigo"] {
+  --hue: #5257cf;
+  --hue-deep: #373b9e;
+}

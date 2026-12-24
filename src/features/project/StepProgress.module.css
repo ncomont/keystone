@@ -1,0 +1,23 @@
+.progress {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+}
+.bar {
+  display: flex;
+  flex: 1;
+  gap: 3px;
+}
+.segment {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--hue) 18%, white);
+}
+.segment[data-status="in_progress"] {
+  background: color-mix(in srgb, var(--hue) 50%, white);
+}
+.segment[data-status="done"] {
+  background: var(--hue);
+}

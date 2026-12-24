@@ -1,0 +1,23 @@
+.badge {
+  --tone: var(--ready);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 11px 0 8px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--tone) 12%, white);
+  color: var(--tone);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge[data-status="blocked"] {
+  --tone: var(--blocked);
+}
+.badge[data-status="in_progress"] {
+  --tone: var(--in_progress);
+}
+.badge[data-status="done"] {
+  --tone: var(--done);
+}

@@ -1,0 +1,39 @@
+.app {
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 80% at 0% 0%, color-mix(in srgb, var(--hue) 20%, white), transparent),
+    radial-gradient(90% 90% at 100% 100%, color-mix(in srgb, var(--hue) 26%, white), transparent),
+    #fdfaf5;
+}
+.workspace {
+  display: grid;
+  grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
+  height: 100%;
+  transition: filter 0.4s;
+}
+.workspace[data-behind="true"] {
+  filter: blur(5px);
+}
+.workspace > nav {
+  padding: 0 20px 8px;
+}
+.main {
+  min-height: 0;
+}
+.unavailable {
+  display: grid;
+  place-content: center;
+  height: 100dvh;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+/* All places: warm on one side, cool on the other. */
+.app:not([data-color]) {
+  background:
+    radial-gradient(90% 80% at 0% 0%, #fbe0cd, transparent),
+    radial-gradient(90% 90% at 100% 100%, #c4dcf4, transparent), #fdfaf5;
+}

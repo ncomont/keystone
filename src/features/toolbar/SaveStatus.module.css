@@ -1,0 +1,14 @@
+.problem {
+  white-space: nowrap;
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: var(--late);
+  color: white;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.problem button {
+  margin-left: 6px;
+  padding: 0;
+  text-decoration: underline;
+}

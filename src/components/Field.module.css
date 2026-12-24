@@ -1,0 +1,46 @@
+/* A filled tile with a small label above its value. The colors can be overridden around it. */
+.field {
+  display: grid;
+  align-content: start;
+  gap: 1px;
+  min-width: 0;
+  padding: 7px 11px 8px;
+  border-radius: var(--radius-s);
+  background: var(--field);
+  text-align: left;
+  cursor: text;
+  transition: background 0.15s;
+}
+button.field {
+  cursor: pointer;
+}
+.field:hover {
+  background: var(--field-hover);
+}
+.field:focus-within {
+  outline: 2px solid var(--ready);
+}
+.label {
+  color: var(--field-label, var(--ink-soft));
+  font-size: 12px;
+}
+.value {
+  display: flex;
+  gap: 4px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.empty {
+  opacity: 0.65;
+}
+.input {
+  min-width: 1ch;
+  max-width: 100%;
+  padding: 0;
+  font-weight: inherit;
+  field-sizing: content;
+}
+.input:focus-visible {
+  outline: none;
+}

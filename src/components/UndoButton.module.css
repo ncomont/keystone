@@ -1,0 +1,22 @@
+.undo {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-raised);
+  transform: translateX(-50%);
+}
+.label {
+  max-width: 320px;
+  overflow: hidden;
+  padding-left: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.undo button {
+  box-shadow: none;
+}

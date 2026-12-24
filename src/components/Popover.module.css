@@ -1,0 +1,31 @@
+.panel {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 6px;
+  border: 0;
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1px rgb(19 32 43 / 0.07),
+    var(--shadow-raised);
+  font-size: 14px;
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity 0.14s,
+    transform 0.2s var(--ease),
+    display 0.14s allow-discrete,
+    overlay 0.14s allow-discrete;
+}
+.panel:popover-open {
+  opacity: 1;
+  transform: none;
+}
+@starting-style {
+  .panel:popover-open {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
