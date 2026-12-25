@@ -1,4 +1,4 @@
-import { type ReactNode, type ToggleEvent, useEffect, useId, useRef, useState } from 'react';
+import { type ReactNode, type ToggleEvent, useId, useRef, useState } from 'react';
 import styles from './Popover.module.css';
 
 const GAP = 6;
@@ -12,8 +12,8 @@ interface PopoverProps {
   label?: string;
   /** Which side of the trigger the popover lines up with. */
   align?: 'start' | 'end';
-  /** Opens as soon as it appears. */
-  opensAtStart?: boolean;
+  /** Called however it closes: a click outside, Escape, or its own content. */
+  onClose?: () => void;
   /** Built only while open. */
   children: (close: () => void) => ReactNode;
 }
@@ -23,16 +23,11 @@ interface PopoverProps {
  * the zoom of the map, and close on Escape or on a click outside.
  */
 export function Popover(props: PopoverProps) {
-  const { trigger, triggerClassName, label, align = 'start', opensAtStart, children } = props;
+  const { trigger, triggerClassName, label, align = 'start', onClose, children } = props;
   const id = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
-
-  // Only matters when it appears.
-  useEffect(() => {
-    if (opensAtStart) panelRef.current?.showPopover();
-  }, []);
 
   function handleBeforeToggle(event: ToggleEvent) {
     if (event.newState !== 'open' || !triggerRef.current || !panelRef.current) return;
@@ -59,7 +54,11 @@ export function Popover(props: PopoverProps) {
         // These classes keep the map from moving while using the panel.
         className={`nodrag nopan nowheel ${styles.panel}`}
         onBeforeToggle={handleBeforeToggle}
-        onToggle={(event) => setIsOpen(event.newState === 'open')}
+        onToggle={(event) => {
+          setIsOpen(event.newState === 'open');
+          if (event.newState === 'open') keepOnScreen(event.currentTarget);
+          else onClose?.();
+        }}
       >
         {isOpen && children(() => panelRef.current?.hidePopover())}
       </div>
@@ -80,4 +79,11 @@ function placeNextTo(panel: HTMLElement, trigger: DOMRect, align: 'start' | 'end
     right: align === 'end' ? `${innerWidth - trigger.right}px` : 'auto',
     maxHeight: `${(isLow ? spaceAbove : spaceBelow) - SCREEN_MARGIN}px`,
   });
+}
+
+/** Its width is only known once open. */
+function keepOnScreen(panel: HTMLElement) {
+  const max = window.innerWidth - panel.offsetWidth - SCREEN_MARGIN;
+  const left = Math.max(SCREEN_MARGIN, Math.min(panel.offsetLeft, max));
+  if (left !== panel.offsetLeft) Object.assign(panel.style, { left: `${left}px`, right: 'auto' });
 }

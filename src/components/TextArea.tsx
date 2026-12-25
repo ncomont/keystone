@@ -1,7 +1,6 @@
-import type { TextareaHTMLAttributes } from 'react';
+import { type ComponentProps, useLayoutEffect, useRef } from 'react';
 
-interface TextAreaProps
-  extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'value' | 'onChange'> {
+interface TextAreaProps extends Omit<ComponentProps<'textarea'>, 'value' | 'onChange'> {
   /** Read aloud. Avoid the word "name": Safari would suggest contacts. */
   label: string;
   value: string;
@@ -32,18 +31,28 @@ export function TextArea({ label, value, onChange, className = '', ...props }: T
   );
 }
 
-/** A title on one logical line: Enter confirms it. Gets the focus while it is empty. */
+/** A title on one logical line: Enter confirms it. Empty, it gets the focus as soon as it is shown. */
 export function TitleField({
   value,
   onChange,
   onConfirm,
   ...props
 }: TextAreaProps & { onConfirm?: () => void }) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  const isEmpty = value === '';
+
+  // For popovers and dialogs: the browser reads it when they open. React only handles what is
+  // already on screen, and does not set this attribute.
+  useLayoutEffect(() => {
+    if (ref.current) ref.current.autofocus = isEmpty;
+  }, [isEmpty]);
+
   return (
     <TextArea
       {...props}
+      ref={ref}
       // A new item is created to be named right away.
-      autoFocus={value === ''}
+      autoFocus={isEmpty}
       value={value}
       onChange={(text) => onChange(text.replaceAll('\n', ' '))}
       onKeyDown={(event) => {

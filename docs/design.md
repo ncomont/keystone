@@ -9,7 +9,7 @@ at how Apple's own apps solve the same problem.
 ## Experience
 
 1. **Edit where it is shown.** No side panel, no form, no edit mode. A new card is created first and
-   filled in on the spot, with the cursor in its title.
+   filled in on the spot, with the cursor in its title. Left empty, it disappears.
 2. **Never lose the user.** Opening something grows out of what was clicked, and what surrounds it
    stays visible behind. No blank page.
 3. **A button looks like a button.** Actions on an object are in a "⋯" menu at its top right. No
@@ -25,10 +25,21 @@ at how Apple's own apps solve the same problem.
    Prefer one line of text to a decoration.
 9. **Design the empty state first.** A card without steps, a place without projects, a step without
    price must all look finished. Empty decorative blocks were rejected.
-10. **Stay quiet when all is well.** Nothing is said about saving unless it fails.
+10. **Nothing moves by itself.** What appears must not push what is already there: the pencil of a place takes
+    the spot of its dot, and Undo stays put when Redo appears.
+11. **Stay quiet when all is well.** Nothing is said about saving unless it fails.
 
 **The owner likes these; do not lose them:** the way links are drawn by dragging, the "+" on cards, and
 the button that tidies up the map.
+
+## Touch
+
+- **Tablets are computers without a mouse**: same screens. Nothing may depend on hovering, and what is
+  touched is at least 42 px, through `@media (pointer: coarse)`. Computers keep their density.
+- **Phones have their own layout**, never a shrunken map. One scrolling direction, frequent actions at the
+  bottom, and a list to pick from instead of a precise drag.
+- **Text fields are at least 16 px** on touch screens: below that, iPhones zoom into the page.
+- What is fixed at the bottom uses `--bar-bottom`, and what scrolls under it ends with `--bar-space`.
 
 ## Look
 
@@ -36,13 +47,19 @@ the button that tidies up the map.
   `data-color`, and used by everything that belongs to it: card header, "+", progress, timeline bars,
   project sheet, background. Set `data-color` on an element and use the variables; do not pass colors
   around.
+- **Cards stay light.** One strong element each, the title. The status is plain text unless it can be changed, the
+  tint is faint, and the rest is small and grey. Big, crowded cards were rejected.
+- **No frame around the text being typed**, but a soft tint, clear of the "+". A blue frame was rejected.
+- **Rounded shapes never touch or overlap**: leave a real gap, or put one inside the other.
+- **Fixed-width digits only in columns**: elsewhere they leave odd gaps, notably after "€". Do not
+  tighten the letters of amounts either, nor adjust the "€" by hand: the spacing of the font is right.
 - **No flat white on white, no sad grey.** The background is softly tinted, and cards stand out through
   layered shadows rather than outlines.
 - **Color has a meaning.** Statuses have their own (`--blocked`, `--ready`, `--in_progress`, `--done`)
   and red (`--late`) is for lateness, problems and destructive actions only. A color never
   carries information alone: a word or an icon goes with it.
 - **Font:** Instrument Sans, served by the app itself. Hierarchy comes from size and weight.
-- **Shape:** three radii and two shadows, all in `src/styles/tokens.css`, the only place for shared
+- **Shape:** three radii and three shadows, all in `src/styles/tokens.css`, the only place for shared
   values. Component styles sit next to the component as CSS modules.
 - **Icons:** Lucide only, 13 to 20 px, slightly bolder at small sizes, always optically centered. An
   uncentered cross was one of the first complaints.
@@ -60,7 +77,7 @@ Reuse `src/components/` before writing anything new:
 | Date                           | `DateField` and `Calendar`. Never a native date input.                        |
 | Amount or duration             | `AmountField`, `DaysField`                                                    |
 | Text                           | `TextArea`, `TitleField`: they grow with their content and refuse suggestions |
-| Status                         | `StatusBadge`; `StepStatusMenu` when it can be changed                        |
+| Status                         | `StatusBadge`, `isPlain` on cards; `StepStatusMenu` when it can be changed    |
 | Lateness                       | `DelayNote`                                                                   |
 | Two or three exclusive choices | `SegmentedControl`                                                            |
 | Icon alone                     | `IconButton`, whose label is also its tooltip                                 |
@@ -77,5 +94,6 @@ Reuse `src/components/` before writing anything new:
 ## Before calling it done
 
 Look at it in a browser, with realistic data and with none: long titles, a card without steps, several
-links on one card, 1440×900 and a smaller window. Then look at the details up close: centering,
+links on one card, 1440×900, a tablet (744×1133) and a phone
+(390×844, and 320 wide). Then look at the details up close: centering,
 alignment, line ends, truncated text.

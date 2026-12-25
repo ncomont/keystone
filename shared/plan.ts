@@ -114,6 +114,14 @@ export const INITIAL_PLAN: Plan = {
   stepLinks: [],
 };
 
+/** Whether two plans hold the very same items. Operations keep those they do not change. */
+export function hasSameItems(a: Plan, b: Plan): boolean {
+  const lists: (keyof Plan)[] = ['places', 'projects', 'steps', 'projectLinks', 'stepLinks'];
+  return lists.every(
+    (list) => a[list].length === b[list].length && a[list].every((item, i) => item === b[list][i]),
+  );
+}
+
 export function stepsOf(plan: Plan, projectId: string): Step[] {
   return plan.steps.filter((step) => step.projectId === projectId);
 }

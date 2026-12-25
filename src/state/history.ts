@@ -12,6 +12,17 @@ export interface HistoryEntry {
   changedAt: number;
 }
 
+/** A change that was undone, with the plan it had led to. */
+export interface UndoneEntry extends HistoryEntry {
+  nextPlan: Plan;
+}
+
+interface Timeline {
+  plan: Plan;
+  history: HistoryEntry[];
+  undone: UndoneEntry[];
+}
+
 export function recordChange(
   history: HistoryEntry[],
   previousPlan: Plan,
@@ -23,4 +34,23 @@ export function recordChange(
     return [...history.slice(0, -1), { ...last, changedAt: now }];
   }
   return [...history, { previousPlan, label, changedAt: now }].slice(-MAX_ENTRIES);
+}
+
+/** `null` when there is nothing to undo. */
+export function undo({ plan, history, undone }: Timeline): Timeline | null {
+  const last = history.at(-1);
+  if (!last) return null;
+  return {
+    plan: last.previousPlan,
+    history: history.slice(0, -1),
+    undone: [...undone, { ...last, nextPlan: plan }],
+  };
+}
+
+/** `null` when there is nothing to do again. */
+export function redo({ history, undone }: Timeline): Timeline | null {
+  const last = undone.at(-1);
+  if (!last) return null;
+  const { nextPlan, ...entry } = last;
+  return { plan: nextPlan, history: [...history, entry], undone: undone.slice(0, -1) };
 }

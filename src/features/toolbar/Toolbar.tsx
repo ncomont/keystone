@@ -1,50 +1,37 @@
-import { CalendarRange, ListTodo, Waypoints } from 'lucide-react';
 import type { ReactNode } from 'react';
-import type { Budget } from '../../../shared/budget.ts';
 import { SegmentedControl } from '../../components/SegmentedControl.tsx';
-import { formatEuros } from '../../lib/money.ts';
 import { navigate, type View } from '../../lib/route.ts';
-import { countOf } from '../../lib/text.ts';
+import { AboutButton } from './AboutButton.tsx';
 import { SaveStatus } from './SaveStatus.tsx';
 import styles from './Toolbar.module.css';
-
-const VIEW_OPTIONS = [
-  { value: 'map' as const, label: 'Map', icon: <Waypoints size={16} /> },
-  { value: 'timeline' as const, label: 'Timeline', icon: <CalendarRange size={16} /> },
-  { value: 'todo' as const, label: 'To do', icon: <ListTodo size={16} /> },
-];
+import { VIEW_OPTIONS } from './views.tsx';
 
 interface ToolbarProps {
   view: View;
-  budget: Budget;
-  /** The button to create a project. */
+  /** What goes at the end. */
   children: ReactNode;
 }
 
-export function Toolbar({ view, budget, children }: ToolbarProps) {
+export function Toolbar({ view, children }: ToolbarProps) {
   return (
     <header className={styles.toolbar}>
       <div className={styles.start}>
-        <h1 className={styles.brand}>Keystone</h1>
+        <div className={styles.brand}>
+          <h1>Keystone</h1>
+          <AboutButton />
+        </div>
         <SaveStatus />
       </div>
       <SegmentedControl
         label="View"
-        options={VIEW_OPTIONS}
+        options={VIEW_OPTIONS.map(({ icon: Icon, ...option }) => ({
+          ...option,
+          icon: <Icon size={16} />,
+        }))}
         value={view}
         onChange={(view) => navigate({ view, projectId: null })}
       />
-      <div className={styles.end}>
-        <p className={styles.budget}>
-          <strong>{formatEuros(budget.forecastCents)}</strong> planned
-          <span className={styles.detail}>
-            {formatEuros(budget.paidCents)} paid
-            {budget.unpricedSteps > 0 &&
-              `, ${countOf(budget.unpricedSteps, 'step')} without a price`}
-          </span>
-        </p>
-        {children}
-      </div>
+      <div className={styles.end}>{children}</div>
     </header>
   );
 }

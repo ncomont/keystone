@@ -18,7 +18,7 @@ interface StepsMapProps {
 }
 
 export function StepsMap({ plan, forecast, projectId, color, emptyMessage }: StepsMapProps) {
-  const change = usePlanStore((store) => store.change);
+  const { change, leave } = usePlanStore();
   const items = useMemo(
     () =>
       stepsOf(plan, projectId).map(
@@ -51,6 +51,7 @@ export function StepsMap({ plan, forecast, projectId, color, emptyMessage }: Ste
       emptyMessage={emptyMessage}
       zoomInAtStart
       onAddNext={handleAddNext}
+      onTurnTo={(itemId) => leave(items.map(({ id }) => id).filter((id) => id !== itemId))}
       onMove={(positions) => change((current) => moveSteps(current, positions))}
       onLink={(blocker, blocked) => change((current) => linkSteps(current, blocker, blocked))}
       onUnlink={(blocker, blocked) =>

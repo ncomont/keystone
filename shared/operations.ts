@@ -128,5 +128,8 @@ function moveItems<T extends { id: string; position: Position }>(
   items: T[],
   positions: Map<string, Position>,
 ): T[] {
-  return items.map((item) => ({ ...item, position: positions.get(item.id) ?? item.position }));
+  return items.map((item) => {
+    const position = positions.get(item.id);
+    return position ? { ...item, position } : item;
+  });
 }

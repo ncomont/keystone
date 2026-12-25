@@ -1,0 +1,16 @@
+.message {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  max-width: 340px;
+  height: 100%;
+  margin: auto;
+  color: var(--ink-soft);
+  text-align: center;
+}
+.message h2 {
+  margin-bottom: 4px;
+  color: var(--ink);
+  font-size: 22px;
+}

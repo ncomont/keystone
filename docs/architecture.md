@@ -34,8 +34,14 @@ How the code is organised and how to change it safely. The reasons behind the ch
    tab stops saving until it is reloaded.
 5. The write itself checks the revision, so two simultaneous saves cannot both pass.
 
-Every change can be undone: `src/state/history.ts` keeps the previous plans in memory. Give `change` a
+Every change can be undone and redone: `src/state/history.ts` keeps the plans in memory. Give `change` a
 second argument, such as `Deleted “Tiling”`, to say what was done next to the Undo button.
+
+**Empty items are drafts.** The store holds two plans: `plan` is what is on screen, `planToSave` the same without the
+projects and steps just created and still empty. Only the second is saved, and undoing works on it. The store
+notices by itself what a change created empty: code that creates a project or a step has nothing to do. Leaving a
+draft is said with `leave(ids)`: by the map when one turns to something else, by `useLeaveDrafts` when a draft is no
+longer on screen, and by `App` when a project has finished closing.
 
 Everything else is computed on display, never stored: status, totals, delays, dashed arrows.
 
@@ -52,6 +58,7 @@ Everything else is computed on display, never stored: status, totals, delays, da
 | `status.ts`         | Blocked, ready, in progress, done; what a blocked step may do                                |
 | `forecast.ts`       | Expected ends, delays and their causes                                                       |
 | `budget.ts`         | Totals                                                                                       |
+| `drafts.ts`         | Items just created, and whether they are still empty                                         |
 | `positions.ts`      | Where new cards go                                                                           |
 | `dates.ts`          | Calendar days as plain numbers                                                               |
 | `upgradePlan.ts`    | Turns a plan in an older format into the current one                                         |
@@ -64,8 +71,15 @@ The model is flat: places, projects, steps, and two lists of links, all referrin
 - `App.tsx` reads the route, computes the forecast once, and shows a view plus the open project.
 - `features/map/DependencyMap.tsx` is the generic map, used by both `ProjectsMap` and `StepsMap`. It
   knows about cards and links, not about projects or steps.
-- `features/map/Camera.tsx` holds every camera movement.
+- `features/map/Camera.tsx` holds every camera movement. It reacts to what React Flow says (cards measured, view
+  fitted, size of the map), never to a delay.
 - `features/project/useGrowFromCard.ts` animates the opening of a project.
+- `lib/layout.ts` tells phones and narrow windows from the rest, once for all: `useIsPhone()` and `useIsNarrow()`
+  in components, `[data-layout="phone"]` in styles. Do not write a limit again in a media query.
+- On phones, `features/flow/` replaces `features/map/`. `Flow.tsx` is the generic list, `rails.ts` the pure
+  calculation of the order and of the links on the side. `features/links/` picks links from lists.
+- `features/step/StepSheet.tsx` shows a step on phones. `StepDetails.tsx` holds the fields, shared with the
+  card of the map.
 - `lib/route.ts` is the address. Navigate with `navigate({ ... })`, which keeps the parts not given.
 - `state/planStore.ts` is the only store. Keep local state in components.
 
@@ -75,7 +89,7 @@ The model is flat: places, projects, steps, and two lists of links, all referrin
 
 1. `shared/plan.ts`: the schema. This changes the data format, see below.
 2. `shared/create.ts` and `shared/testing.ts`: its starting value.
-3. `src/features/step/StepCard.tsx`: show and edit it. `updateStep` already accepts it.
+3. `src/features/step/StepDetails.tsx`: show and edit it. `updateStep` already accepts it.
 4. `shared/convertToPlace.ts`: decide what becomes of it when the step turns into a project.
 5. `docs/product.md`.
 
@@ -87,7 +101,7 @@ as `canSetStatus` and `canRemovePlace` do, and use it in both.
 
 ### Add a view
 
-Add it to `VIEWS` in `lib/route.ts`, to `VIEW_OPTIONS` in `Toolbar.tsx`, and to `App.tsx`.
+Add it to `VIEWS` in `lib/route.ts`, to `VIEW_OPTIONS` in `features/toolbar/views.tsx`, and to `App.tsx`.
 
 ### Changing the data format
 
@@ -147,4 +161,8 @@ check them in a browser.
 - **`onNodeClick` also fires for controls** in a card: `isOnControl` tells them apart.
 - **`Escape`** is handled in `ProjectSheet`, before the browser closes the menu, so that one press does
   one thing.
+- **`position: fixed` is relative to an ancestor** that has a `translate`, `transform` or `filter`.
+- **A popover has no width until it is open**: this is why `Popover` keeps it on screen in `onToggle`.
+- **React's `autoFocus` does nothing in a popover**, still hidden when its content appears. `TitleField` also sets
+  the `autofocus` property, which the browser reads when opening it. It alone puts the cursor in a new title.
 - **Automated browsers** may pause animations while the page is not visible: wait before clicking.

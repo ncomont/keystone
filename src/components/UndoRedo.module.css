@@ -1,0 +1,88 @@
+/* Each has its own column: Undo is centered and never moves, as one clicks it repeatedly. */
+.bar {
+  position: fixed;
+  inset: auto 0 var(--undo-bottom);
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 8px;
+  align-items: center;
+  /* Clear of the zoom buttons, in the corner. */
+  padding: 0 60px;
+  pointer-events: none;
+}
+.bar button {
+  pointer-events: auto;
+}
+.label {
+  grid-column: 1;
+  justify-self: end;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 8px 16px;
+  border-radius: var(--radius-m);
+  background: var(--ink);
+  color: white;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bar .undo {
+  grid-column: 2;
+  box-shadow: var(--shadow-raised);
+}
+.bar .redo {
+  grid-column: 3;
+  justify-self: start;
+  box-shadow: var(--shadow-raised);
+}
+
+/* On phones, round buttons above each other, that hide little; what was done is only told for a moment. */
+[data-layout="phone"] .bar {
+  --size: 52px;
+  bottom: var(--round-bottom);
+  /* The room of Undo is kept: Redo does not come under the finger when there is nothing left to undo. */
+  grid-template: auto auto var(--size) / minmax(0, 1fr);
+  gap: 0;
+  justify-items: start;
+  padding: 0 16px;
+}
+[data-layout="phone"] .bar button {
+  grid-column: 1;
+  width: var(--size);
+  height: var(--size);
+  padding: 0;
+  border-radius: 50%;
+}
+[data-layout="phone"] .undo {
+  grid-row: 3;
+}
+[data-layout="phone"] .bar .redo {
+  grid-row: 2;
+  margin-bottom: 10px;
+}
+[data-layout="phone"] .bar svg {
+  width: 20px;
+  height: 20px;
+}
+[data-layout="phone"] .text {
+  display: none;
+}
+[data-layout="phone"] .label {
+  grid-row: 1;
+  justify-self: start;
+  margin-bottom: 12px;
+  animation: tell 5s both;
+}
+@keyframes tell {
+  0%,
+  100% {
+    visibility: hidden;
+    opacity: 0;
+  }
+  5%,
+  93% {
+    visibility: visible;
+    opacity: 1;
+  }
+}

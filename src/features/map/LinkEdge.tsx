@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { drawArrow } from './arrow.ts';
 import styles from './LinkEdge.module.css';
 
-export type LinkEdgeType = Edge<{ onRemove?: () => void }, 'link'>;
+export type LinkEdgeType = Edge<{ isTouched?: boolean; onRemove?: () => void }, 'link'>;
 
 /** An arrow with a button to remove it, or a dashed one when it cannot be removed here. */
 export function LinkEdge({ data, sourceX, sourceY, targetX, targetY }: EdgeProps<LinkEdgeType>) {
@@ -30,7 +30,7 @@ export function LinkEdge({ data, sourceX, sourceY, targetX, targetY }: EdgeProps
           type="button"
           className={`nodrag nopan ${styles.remove}`}
           style={{ translate: `calc(${middle.x}px - 50%) calc(${middle.y}px - 50%)` }}
-          data-visible={isHovered}
+          data-visible={isHovered || data.isTouched}
           title="Remove link"
           aria-label="Remove link"
           onClick={onRemove}

@@ -1,6 +1,9 @@
 import { graphlib, layout } from '@dagrejs/dagre';
 import type { Link, Position } from '../../../shared/plan.ts';
 
+/** Used until the real height of a card is measured. */
+export const TYPICAL_CARD_HEIGHT = 240;
+
 export interface Box {
   id: string;
   /** Top-left corner. */

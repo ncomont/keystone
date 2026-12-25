@@ -7,6 +7,17 @@ Cloudflare Access; locally, it has no login.
 email address, the address or identifiers of the online app, nor quotes from the owner. Private notes go in
 `CLAUDE.local.md`, which Git ignores.
 
+## First priority: clean code, no hacks
+
+This comes before everything else, including speed and visual detail.
+
+- Never use a hack, of any kind: no value nudged by hand until it looks right, no special case that hides a
+  symptom, no wrapper that only works around another part. Aim for a clean architecture and code that is
+  maintainable and pleasant to read.
+- Fix the cause. Removing a wrong setting is better than adding one that compensates for it.
+- Challenge the owner when a request would need a hack: say so before coding, and propose the clean way, or
+  leaving things as they are. If the platform leaves no clean way, the owner decides.
+
 ## Before coding
 
 Read `docs/requirements.md`, `docs/product.md`, `docs/design.md` and `docs/architecture.md`, then the

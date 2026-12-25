@@ -3,7 +3,7 @@
   inset: 0;
   z-index: 1;
   padding: 0;
-  background: rgb(19 32 43 / 0.28);
+  background: var(--veil);
   cursor: zoom-out;
   opacity: 0;
   transition: opacity 0.4s;
@@ -19,18 +19,19 @@
 
 .sheet {
   position: absolute;
-  inset: 48px max(24px, 7vw) 60px;
+  inset: 48px max(24px, 7vw) var(--undo-space);
   z-index: 2;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   overflow: hidden;
   border-radius: 24px;
-  background: color-mix(in srgb, var(--hue) 11%, #f7f9fa);
-  box-shadow: 0 30px 80px -10px rgb(19 32 43 / 0.55);
+  background: color-mix(in srgb, var(--hue) 11%, var(--surface-soft));
+  box-shadow: var(--shadow-sheet);
 }
 .header {
   --field: rgb(255 255 255 / 0.14);
   --field-hover: rgb(255 255 255 / 0.22);
+  --field-focus: rgb(255 255 255 / 0.16);
   --field-label: rgb(255 255 255 / 0.85);
   display: grid;
   gap: 12px;
@@ -73,7 +74,6 @@
 }
 .fact strong {
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
 }
 .notes {
   flex: 1 1 240px;
@@ -94,4 +94,64 @@
 }
 .map {
   min-height: 0;
+}
+@media (pointer: coarse) {
+  .notes {
+    font-size: 16px;
+  }
+}
+
+/* On phones, a page of its own that scrolls as a whole, below its title. */
+[data-layout="phone"] .sheet {
+  inset: 0;
+  display: block;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border-radius: 0;
+}
+[data-layout="phone"] .header {
+  display: contents;
+}
+[data-layout="phone"] .titleRow {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  gap: 2px;
+  padding: calc(8px + env(safe-area-inset-top)) 8px 8px;
+  background: var(--hue);
+  color: white;
+}
+[data-layout="phone"] .close {
+  order: -1;
+}
+[data-layout="phone"] .title {
+  margin-left: 0;
+  padding: 2px 4px;
+  font-size: 21px;
+}
+[data-layout="phone"] .facts {
+  padding: 6px 18px 16px;
+  background: linear-gradient(var(--hue), var(--hue-deep));
+  color: white;
+}
+[data-layout="phone"] .notes {
+  flex-basis: 100%;
+  margin: 0 -10px;
+}
+.flow {
+  display: grid;
+  gap: 18px;
+  padding: 14px 16px var(--bar-space) 10px;
+}
+.addStep {
+  position: fixed;
+  right: 16px;
+  bottom: var(--round-bottom);
+  z-index: 2;
+}
+.addStep button {
+  height: 52px;
+  padding: 0 22px 0 18px;
+  border-radius: 26px;
+  box-shadow: var(--shadow-raised);
 }

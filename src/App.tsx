@@ -1,21 +1,29 @@
 import { useEffect, useMemo, useState } from 'react';
 import { budgetOf } from '../shared/budget.ts';
 import { forecastPlan } from '../shared/forecast.ts';
-import type { Plan } from '../shared/plan.ts';
+import { type Plan, stepsOf } from '../shared/plan.ts';
 import styles from './App.module.css';
 import { Button } from './components/Button.tsx';
-import { UndoButton } from './components/UndoButton.tsx';
+import { EmptyMessage } from './components/EmptyMessage.tsx';
+import { UndoRedo } from './components/UndoRedo.tsx';
+import { ProjectsFlow } from './features/flow/ProjectsFlow.tsx';
 import { ProjectsMap } from './features/map/ProjectsMap.tsx';
+import { TabBar } from './features/phone/TabBar.tsx';
 import { PlaceTabs } from './features/place/PlaceTabs.tsx';
 import { ProjectSheet } from './features/project/ProjectSheet.tsx';
+import { StepSheet } from './features/step/StepSheet.tsx';
 import { Timeline } from './features/timeline/Timeline.tsx';
 import { TodoList } from './features/todo/TodoList.tsx';
+import { BudgetSummary } from './features/toolbar/BudgetSummary.tsx';
 import { NewProjectButton } from './features/toolbar/NewProjectButton.tsx';
+import { SaveStatus } from './features/toolbar/SaveStatus.tsx';
 import { Toolbar } from './features/toolbar/Toolbar.tsx';
+import { useIsNarrow, useIsPhone } from './lib/layout.ts';
 import { useRoute } from './lib/route.ts';
 import { displayName } from './lib/text.ts';
 import { useToday } from './lib/useToday.ts';
 import { usePlanStore } from './state/planStore.ts';
+import { useLeaveDrafts } from './state/useLeaveDrafts.ts';
 
 export function App() {
   const { plan, saveState, load } = usePlanStore();
@@ -38,7 +46,10 @@ export function App() {
 }
 
 function Workspace({ plan }: { plan: Plan }) {
-  const { view, placeId, projectId } = useRoute();
+  const { view, placeId, projectId, stepId } = useRoute();
+  const leave = usePlanStore((store) => store.leave);
+  const isPhone = useIsPhone();
+  const hasBudgetInToolbar = !useIsNarrow() && !isPhone;
   const today = useToday();
   const forecast = useMemo(() => forecastPlan(plan, today), [plan, today]);
 
@@ -53,18 +64,24 @@ function Workspace({ plan }: { plan: Plan }) {
   // The sheet stays a little longer than the route, for its closing animation.
   if (openProject && openProject.id !== sheetProjectId) setSheetProjectId(openProject.id);
   const sheetProject = plan.projects.find(({ id }) => id === sheetProjectId);
+  useLeaveDrafts({
+    hasProjectCards: view === 'map' && !isPhone,
+    placeId: place?.id,
+    projectId: sheetProjectId,
+    stepId,
+    hasStepCards: !isPhone,
+  });
 
   const visibleIds = new Set(projects.map(({ id }) => id));
   const budget = budgetOf(plan.steps.filter((step) => visibleIds.has(step.projectId)));
   const newProjectButton = <NewProjectButton plan={plan} place={place} />;
   const emptyMessage = (
-    <>
-      <div>
-        <h2>{place ? `Nothing planned for ${displayName(place)}` : 'What are you building?'}</h2>
-        <p>Create a first project, then add the steps it takes.</p>
-      </div>
+    <EmptyMessage
+      title={place ? `Nothing planned for ${displayName(place)}` : 'What are you building?'}
+      text="Create a first project, then add the steps it takes."
+    >
       {newProjectButton}
-    </>
+    </EmptyMessage>
   );
 
   return (
@@ -74,12 +91,29 @@ function Workspace({ plan }: { plan: Plan }) {
         data-behind={openProject !== undefined}
         inert={!!openProject}
       >
-        <Toolbar view={view} budget={budget}>
-          {newProjectButton}
-        </Toolbar>
-        <PlaceTabs plan={plan} current={place} />
+        {!isPhone && (
+          <Toolbar view={view}>
+            {hasBudgetInToolbar && <BudgetSummary budget={budget} />}
+            {newProjectButton}
+          </Toolbar>
+        )}
+        <div className={styles.placeBar}>
+          <PlaceTabs plan={plan} current={place} />
+          {!hasBudgetInToolbar && <BudgetSummary budget={budget} />}
+          {isPhone && <SaveStatus />}
+        </div>
         <main className={styles.main}>
-          {view === 'map' && (
+          {view === 'map' && isPhone && (
+            <ProjectsFlow
+              key={place?.id ?? 'all'}
+              plan={plan}
+              forecast={forecast}
+              projects={projects}
+              showPlaces={!place}
+              emptyMessage={emptyMessage}
+            />
+          )}
+          {view === 'map' && !isPhone && (
             <ProjectsMap
               // A new map for each place, so that it starts with everything in view.
               key={place?.id ?? 'all'}
@@ -96,6 +130,11 @@ function Workspace({ plan }: { plan: Plan }) {
           )}
           {view === 'todo' && <TodoList plan={plan} forecast={forecast} projects={projects} />}
         </main>
+        {isPhone && (
+          <TabBar view={view}>
+            <NewProjectButton plan={plan} place={place} isRound />
+          </TabBar>
+        )}
       </div>
       {sheetProject && (
         <ProjectSheet
@@ -104,10 +143,21 @@ function Workspace({ plan }: { plan: Plan }) {
           forecast={forecast}
           project={sheetProject}
           isOpen={openProject !== undefined}
-          onClosed={() => setSheetProjectId(null)}
+          onClosed={() => {
+            setSheetProjectId(null);
+            leave([sheetProject.id, ...stepsOf(plan, sheetProject.id).map(({ id }) => id)]);
+          }}
         />
       )}
-      <UndoButton />
+      {isPhone && (
+        <StepSheet
+          plan={plan}
+          forecast={forecast}
+          step={plan.steps.find(({ id }) => id === stepId)}
+          isInProject={openProject !== undefined}
+        />
+      )}
+      <UndoRedo />
     </div>
   );
 }

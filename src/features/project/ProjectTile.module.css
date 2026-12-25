@@ -1,0 +1,11 @@
+.progress {
+  display: flex;
+  flex: 0 1 170px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.empty {
+  color: var(--ink-soft);
+  font-size: 14px;
+}

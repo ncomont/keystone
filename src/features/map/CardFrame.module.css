@@ -1,5 +1,4 @@
 .card {
-  width: 280px;
   border-radius: var(--radius-l);
   background: var(--surface);
   box-shadow: var(--shadow-card);
@@ -7,17 +6,17 @@
 }
 .card:hover,
 .card:focus-within {
-  box-shadow: var(--shadow-raised);
+  box-shadow: var(--shadow-lifted);
 }
 .card .target {
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
   border: 3px solid var(--surface);
   background: var(--hue);
 }
 .card .source {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border: 0;
   background: none;
 }
@@ -35,4 +34,25 @@
 }
 .add:hover {
   transform: scale(1.15);
+}
+@media (pointer: coarse) {
+  .card {
+    /* A long press starts moving the card, not selecting its text. */
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .card .source,
+  .card .target {
+    /* Easier to touch and to aim at than they look. */
+    &::before {
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      content: "";
+    }
+  }
+  .card .source {
+    width: 36px;
+    height: 36px;
+  }
 }

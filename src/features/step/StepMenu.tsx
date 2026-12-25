@@ -6,15 +6,18 @@ import { canLinkSteps } from '../../../shared/precedence.ts';
 import buttonStyles from '../../components/Button.module.css';
 import { MenuHeading, MenuItem } from '../../components/MenuItem.tsx';
 import { Popover } from '../../components/Popover.tsx';
+import { navigate } from '../../lib/route.ts';
 import { displayName } from '../../lib/text.ts';
 import { usePlanStore } from '../../state/planStore.ts';
 
 interface StepMenuProps {
   plan: Plan;
   step: Step;
+  /** Whether it offers to wait for a step of another project. */
+  canPickBlocker?: boolean;
 }
 
-export function StepMenu({ plan, step }: StepMenuProps) {
+export function StepMenu({ plan, step, canPickBlocker = false }: StepMenuProps) {
   return (
     <Popover
       triggerClassName={buttonStyles.icon}
@@ -22,15 +25,16 @@ export function StepMenu({ plan, step }: StepMenuProps) {
       label="More actions"
       align="end"
     >
-      {(close) => <StepMenuContent plan={plan} step={step} close={close} />}
+      {(close) => <StepMenuContent {...{ plan, step, canPickBlocker, close }} />}
     </Popover>
   );
 }
 
-function StepMenuContent({ plan, step, close }: StepMenuProps & { close: () => void }) {
+function StepMenuContent(props: StepMenuProps & { close: () => void }) {
+  const { plan, step, canPickBlocker, close } = props;
   const change = usePlanStore((store) => store.change);
   const [isPicking, setIsPicking] = useState(false);
-  const candidates = possibleBlockers(plan, step);
+  const candidates = canPickBlocker ? possibleBlockers(plan, step) : [];
 
   if (isPicking) {
     return candidates.map(({ project, steps }) => (
@@ -60,9 +64,11 @@ function StepMenuContent({ plan, step, close }: StepMenuProps & { close: () => v
       <MenuItem
         icon={<Trash2 size={16} />}
         isDestructive
-        onClick={() =>
-          change((current) => removeStep(current, step.id), `Deleted “${displayName(step)}”`)
-        }
+        onClick={() => {
+          close();
+          change((current) => removeStep(current, step.id), `Deleted “${displayName(step)}”`);
+          navigate({ stepId: null });
+        }}
       >
         Delete step
       </MenuItem>

@@ -12,6 +12,10 @@
   font-weight: 600;
   white-space: nowrap;
 }
+.badge.plain {
+  padding: 0;
+  background: none;
+}
 .badge[data-status="blocked"] {
   --tone: var(--blocked);
 }

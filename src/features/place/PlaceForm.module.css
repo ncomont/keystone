@@ -38,3 +38,15 @@
     0 0 0 2px var(--surface),
     0 0 0 4px var(--hue);
 }
+@media (pointer: coarse) {
+  .form {
+    width: 320px;
+  }
+  .notes {
+    font-size: 16px;
+  }
+  .color {
+    width: 32px;
+    height: 32px;
+  }
+}

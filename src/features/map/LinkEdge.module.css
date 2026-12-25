@@ -1,7 +1,7 @@
 .link,
 .partial,
 .head {
-  stroke: #8496a5;
+  stroke: var(--link);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -40,4 +40,10 @@
 .remove:hover {
   background: var(--late);
   color: white;
+}
+@media (pointer: coarse) {
+  .remove {
+    width: 42px;
+    height: 42px;
+  }
 }

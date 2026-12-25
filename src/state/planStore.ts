@@ -1,6 +1,7 @@
 import { create } from 'zustand';
-import { INITIAL_PLAN, type Plan } from '../../shared/plan.ts';
-import { type HistoryEntry, recordChange } from './history.ts';
+import { type Draft, draftsCreated, leaveDrafts, withoutEmptyDrafts } from '../../shared/drafts.ts';
+import { hasSameItems, INITIAL_PLAN, type Plan } from '../../shared/plan.ts';
+import { type HistoryEntry, recordChange, redo, type UndoneEntry, undo } from './history.ts';
 import { ConflictError, fetchPlan, SignedOutError, savePlan } from './planApi.ts';
 
 const SAVE_DELAY_MS = 400;
@@ -19,14 +20,26 @@ export type SaveState =
   | 'conflict';
 
 interface PlanStore {
+  /** What is on screen. */
   plan: Plan;
+  /** The same without the drafts still empty: what is saved, and what undoing goes back to. */
+  planToSave: Plan;
   saveState: SaveState;
   /** What can be undone, oldest first. */
   history: HistoryEntry[];
+  /** What can be done again, last undone at the end. Forgotten at the next change. */
+  undone: UndoneEntry[];
+  /** Created here and not left yet, oldest first. */
+  drafts: Draft[];
   load: () => Promise<void>;
+  /** Picks up what was changed on another device, when nothing is waiting to be saved here. */
+  refresh: () => Promise<void>;
   /** Applies an operation from `shared/`, then saves. The label tells what was done, next to Undo. */
   change: (operation: (plan: Plan) => Plan, undoLabel?: string) => void;
   undoLastChange: () => void;
+  redoLastChange: () => void;
+  /** Says that these items are no longer being filled in: drafts still empty disappear. */
+  leave: (ids: string[]) => void;
 }
 
 export const usePlanStore = create<PlanStore>((set, get) => {
@@ -43,10 +56,10 @@ export const usePlanStore = create<PlanStore>((set, get) => {
     // The running save notices the newer plan when it completes.
     if (isSaving) return;
     isSaving = true;
-    const { plan } = get();
+    const { planToSave } = get();
     try {
-      ({ revision } = await savePlan(plan, revision));
-      if (get().plan === plan) set({ saveState: 'saved' });
+      ({ revision } = await savePlan(planToSave, revision));
+      if (get().planToSave === planToSave) set({ saveState: 'saved' });
       else scheduleSave(0);
     } catch (error) {
       if (error instanceof ConflictError) {
@@ -60,39 +73,77 @@ export const usePlanStore = create<PlanStore>((set, get) => {
     }
   }
 
+  /** Undoes or redoes. A draft still empty disappears, as it was never part of the changes. */
+  function travel(move: typeof undo) {
+    const { planToSave, history, undone, saveState } = get();
+    const next = move({ plan: planToSave, history, undone });
+    if (!next || saveState === 'conflict') return;
+    set({ ...next, ...settled(next.plan), saveState: 'saving' });
+    scheduleSave(SAVE_DELAY_MS);
+  }
+
+  /** Shows a plan as it is stored, without any draft. */
+  function settled(plan: Plan) {
+    return { plan, planToSave: plan, drafts: [] };
+  }
+
   return {
-    plan: INITIAL_PLAN,
+    ...settled(INITIAL_PLAN),
     saveState: 'loading',
     history: [],
+    undone: [],
 
     async load() {
       try {
         const stored = await fetchPlan();
         revision = stored.revision;
-        set({ plan: stored.plan, saveState: 'saved' });
+        set({ ...settled(stored.plan), saveState: 'saved' });
       } catch {
         set({ saveState: 'unavailable' });
       }
     },
 
+    async refresh() {
+      const { plan, saveState } = get();
+      if (saveState !== 'saved') return;
+      // Without a connection, or with an expired session, saving will tell if it matters.
+      const stored = await fetchPlan().catch(() => null);
+      // Something may have been changed here meanwhile.
+      if (!stored || stored.revision === revision || get().plan !== plan) return;
+      revision = stored.revision;
+      // Undoing or redoing would also undo the changes of the other device.
+      set({ ...settled(stored.plan), history: [], undone: [] });
+    },
+
     change(operation, undoLabel) {
-      const { plan, history, saveState } = get();
+      const { plan, planToSave, history, drafts, saveState } = get();
       const next = operation(plan);
       if (next === plan || saveState === 'conflict') return;
+      const nextDrafts = [...drafts, ...draftsCreated(plan, next)];
+      set({ plan: next, drafts: nextDrafts });
+
+      const nextToSave = withoutEmptyDrafts(next, nextDrafts);
+      if (hasSameItems(nextToSave, planToSave)) return;
       set({
-        plan: next,
-        history: recordChange(history, plan, undoLabel, Date.now()),
+        planToSave: nextToSave,
+        history: recordChange(history, planToSave, undoLabel, Date.now()),
+        undone: [],
         saveState: 'saving',
       });
       scheduleSave(SAVE_DELAY_MS);
     },
 
     undoLastChange() {
-      const { history, saveState } = get();
-      const last = history.at(-1);
-      if (!last || saveState === 'conflict') return;
-      set({ plan: last.previousPlan, history: history.slice(0, -1), saveState: 'saving' });
-      scheduleSave(SAVE_DELAY_MS);
+      travel(undo);
+    },
+
+    redoLastChange() {
+      travel(redo);
+    },
+
+    leave(ids) {
+      const { plan, drafts } = get();
+      if (drafts.some(({ id }) => ids.includes(id))) set(leaveDrafts(plan, drafts, ids));
     },
   };
 });
@@ -102,4 +153,9 @@ const UNSAVED_STATES: SaveState[] = ['saving', 'retrying', 'signedOut'];
 window.addEventListener('beforeunload', (event) => {
   const { saveState } = usePlanStore.getState();
   if (UNSAVED_STATES.includes(saveState)) event.preventDefault();
+});
+
+// Phones keep pages open for days: coming back to one must show the plan as it is now.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') usePlanStore.getState().refresh();
 });

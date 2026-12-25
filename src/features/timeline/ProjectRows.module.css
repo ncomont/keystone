@@ -112,8 +112,8 @@
   border-radius: 8px;
   background: repeating-linear-gradient(
     -45deg,
-    rgb(204 47 42 / 0.75) 0 5px,
-    rgb(204 47 42 / 0.4) 5px 10px
+    color-mix(in srgb, var(--late) 75%, transparent) 0 5px,
+    color-mix(in srgb, var(--late) 40%, transparent) 5px 10px
   );
 }
 [data-step="true"] .late {
@@ -127,4 +127,29 @@
   color: var(--ink-soft);
   font-size: 12.5px;
   white-space: nowrap;
+}
+
+[data-layout="phone"] .row {
+  display: block;
+  height: auto;
+  padding-bottom: 10px;
+}
+[data-layout="phone"] .name {
+  width: 100vw;
+  padding: 6px 16px 0 4px;
+  box-shadow: none;
+}
+[data-layout="phone"] .toggle {
+  width: 36px;
+  height: 40px;
+}
+[data-layout="phone"] .track {
+  height: 28px;
+}
+[data-layout="phone"] .row[data-step="true"] .open {
+  margin-left: 36px;
+  padding-left: 4px;
+}
+[data-layout="phone"] .row[data-step="true"] .track {
+  height: 18px;
 }

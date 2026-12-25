@@ -1,8 +1,9 @@
-import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import type { Day } from '../../../shared/dates.ts';
 import type { PlanForecast } from '../../../shared/forecast.ts';
 import type { Plan, Project } from '../../../shared/plan.ts';
 import { SegmentedControl } from '../../components/SegmentedControl.tsx';
+import { useIsPhone } from '../../lib/layout.ts';
 import { formatMonth, formatShortDay } from '../../lib/text.ts';
 import { ProjectRows } from './ProjectRows.tsx';
 import { mondaysIn, monthsIn, rangeOf, sortByStart } from './scale.ts';
@@ -15,6 +16,8 @@ const ZOOMS = [
 type Zoom = (typeof ZOOMS)[number]['value'];
 
 const SPACE_BEFORE_TODAY = 150;
+/** Of the width, on small screens. */
+const MAX_SHARE_BEFORE_TODAY = 0.2;
 
 interface TimelineProps {
   plan: Plan;
@@ -25,7 +28,8 @@ interface TimelineProps {
 
 /** When projects happen, how late they are, and what that delays. */
 export function Timeline({ plan, forecast, projects, today }: TimelineProps) {
-  const [zoom, setZoom] = useState<Zoom>('weeks');
+  const isPhone = useIsPhone();
+  const [zoom, setZoom] = useState<Zoom>(isPhone ? 'months' : 'weeks');
   const scrollerRef = useRef<HTMLDivElement>(null);
   const dayWidth = ZOOMS.find(({ value }) => value === zoom)?.dayWidth ?? 24;
 
@@ -36,10 +40,14 @@ export function Timeline({ plan, forecast, projects, today }: TimelineProps) {
   const dated = sortByStart(projects.filter(hasBar), forecast.projects);
   const undated = projects.filter((project) => !hasBar(project));
 
-  // Must not scroll while editing dates.
-  useLayoutEffect(() => {
-    scrollerRef.current?.scrollTo({ left: todayX - SPACE_BEFORE_TODAY });
-  }, [zoom]);
+  const showToday = useEffectEvent(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const space = Math.min(SPACE_BEFORE_TODAY, scroller.clientWidth * MAX_SHARE_BEFORE_TODAY);
+    scroller.scrollTo({ left: todayX - space });
+  });
+  // For each scale, but not when dates change: it must not scroll while editing them.
+  useLayoutEffect(showToday, [zoom]);
 
   return (
     <div className={styles.timeline}>

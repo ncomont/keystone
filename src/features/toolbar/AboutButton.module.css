@@ -1,0 +1,56 @@
+.trigger {
+  color: var(--ink-soft);
+}
+.about {
+  width: 290px;
+  padding: 10px 6px 4px;
+}
+.about h2,
+.about p,
+.about h3 {
+  padding: 0 10px;
+}
+.about h2 {
+  font-size: 19px;
+}
+.about p {
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.about h3 {
+  margin: 18px 0 4px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.about a {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: var(--radius-s);
+  color: inherit;
+  font-size: 14px;
+  text-decoration: none;
+}
+.about a:hover {
+  background: var(--field);
+}
+.about strong {
+  font-weight: 600;
+}
+.about a span,
+.about small {
+  color: var(--ink-soft);
+}
+.about small {
+  margin-left: auto;
+  font-size: 12px;
+}
+@media (pointer: coarse) {
+  .about a {
+    padding: 11px 10px;
+  }
+}

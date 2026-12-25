@@ -1,0 +1,6 @@
+.scroller {
+  height: 100%;
+  overflow: auto;
+  /* What is under the bar at the bottom can be scrolled above it. */
+  padding: 6px 16px var(--bar-space) 10px;
+}

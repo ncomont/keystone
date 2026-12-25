@@ -11,8 +11,8 @@
 }
 .segment {
   flex: 1;
-  height: 6px;
-  border-radius: 3px;
+  height: 4px;
+  border-radius: 2px;
   background: color-mix(in srgb, var(--hue) 18%, white);
 }
 .segment[data-status="in_progress"] {

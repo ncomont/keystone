@@ -16,10 +16,17 @@ export function StatusIcon({ status }: { status: WorkStatus }) {
   return <Icon size={14} strokeWidth={2.5} color={`var(--${status})`} />;
 }
 
-/** `children` comes after the label, e.g. an arrow when the badge opens a menu. */
-export function StatusBadge({ status, children }: { status: WorkStatus; children?: ReactNode }) {
+interface StatusBadgeProps {
+  status: WorkStatus;
+  /** Without a background, where it is only to be read. */
+  isPlain?: boolean;
+  /** After the label, e.g. an arrow when the badge opens a menu. */
+  children?: ReactNode;
+}
+
+export function StatusBadge({ status, isPlain = false, children }: StatusBadgeProps) {
   return (
-    <span className={styles.badge} data-status={status}>
+    <span className={`${styles.badge} ${isPlain ? styles.plain : ''}`} data-status={status}>
       <StatusIcon status={status} />
       {WORK_STATUS_LABELS[status]}
       {children}

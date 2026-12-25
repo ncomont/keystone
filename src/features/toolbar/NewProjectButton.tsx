@@ -7,6 +7,7 @@ import buttonStyles from '../../components/Button.module.css';
 import { Button } from '../../components/Button.tsx';
 import { MenuHeading, MenuItem } from '../../components/MenuItem.tsx';
 import { Popover } from '../../components/Popover.tsx';
+import { useIsPhone } from '../../lib/layout.ts';
 import { navigate } from '../../lib/route.ts';
 import { displayName } from '../../lib/text.ts';
 import { usePlanStore } from '../../state/planStore.ts';
@@ -16,19 +17,25 @@ interface NewProjectButtonProps {
   plan: Plan;
   /** Where to create it; asked when absent. */
   place: Place | undefined;
+  /** Only a "+", at the bottom of phones. */
+  isRound?: boolean;
 }
 
-export function NewProjectButton({ plan, place }: NewProjectButtonProps) {
+export function NewProjectButton({ plan, place, isRound = false }: NewProjectButtonProps) {
+  const isPhone = useIsPhone();
   const change = usePlanStore((store) => store.change);
 
   function handleCreate(placeId: string) {
-    change((current) =>
-      addProject(current, createProject(placeId, positionBelow(current.projects))),
-    );
-    navigate({ view: 'map', projectId: null });
+    const project = createProject(placeId, positionBelow(plan.projects));
+    change((current) => addProject(current, project));
+    // Phones have no fields on the map: the project is filled in once open.
+    navigate({ view: 'map', projectId: isPhone ? project.id : null });
   }
 
-  const content = (
+  const label = isRound ? 'New project' : undefined;
+  const content = isRound ? (
+    <Plus size={24} strokeWidth={2.2} />
+  ) : (
     <>
       <Plus size={17} strokeWidth={2.4} />
       New project
@@ -36,15 +43,21 @@ export function NewProjectButton({ plan, place }: NewProjectButtonProps) {
   );
   if (place) {
     return (
-      <Button variant="primary" onClick={() => handleCreate(place.id)}>
+      <Button
+        variant="primary"
+        className={isRound ? styles.round : ''}
+        aria-label={label}
+        onClick={() => handleCreate(place.id)}
+      >
         {content}
       </Button>
     );
   }
   return (
     <Popover
-      triggerClassName={`${buttonStyles.button} ${buttonStyles.primary}`}
+      triggerClassName={`${buttonStyles.button} ${buttonStyles.primary} ${isRound ? styles.round : ''}`}
       trigger={content}
+      label={label}
       align="end"
     >
       {(close) => (

@@ -18,7 +18,8 @@ button.field {
   background: var(--field-hover);
 }
 .field:focus-within {
-  outline: 2px solid var(--ready);
+  background: var(--field-hover);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--hue) 45%, transparent);
 }
 .label {
   color: var(--field-label, var(--ink-soft));
@@ -26,10 +27,11 @@ button.field {
 }
 .value {
   display: flex;
-  gap: 4px;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+.suffix {
+  margin-left: 4px;
 }
 .empty {
   opacity: 0.65;
@@ -43,4 +45,10 @@ button.field {
 }
 .input:focus-visible {
   outline: none;
+}
+@media (pointer: coarse) {
+  .value {
+    /* Below 16px, iPhones and iPads zoom into the page when a field gets the focus. */
+    font-size: 16px;
+  }
 }

@@ -3,27 +3,36 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  height: 36px;
+  height: var(--button-height);
   padding: 0 15px;
-  border-radius: 18px;
+  border-radius: calc(var(--button-height) / 2);
   font-weight: 600;
   white-space: nowrap;
   transition: background 0.15s;
+}
+.button:disabled {
+  opacity: 0.35;
+  pointer-events: none;
 }
 .primary {
   background: var(--ink);
   color: white;
 }
 .primary:hover {
-  background: #2a3c4b;
+  background: var(--ink-hover);
 }
 .secondary {
   background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 1px 3px rgb(19 32 43 / 0.16);
+  box-shadow: var(--shadow-control);
 }
 .secondary:hover {
-  background: #f6f8f9;
+  background: var(--surface-soft);
+}
+@media (pointer: coarse) {
+  .button {
+    padding: 0 18px;
+  }
 }
 
 .icon {
@@ -36,5 +45,11 @@
   transition: background 0.15s;
 }
 .icon:hover {
-  background: rgb(127 145 160 / 0.22);
+  background: var(--icon-hover);
+}
+@media (pointer: coarse) {
+  .icon {
+    width: 42px;
+    height: 42px;
+  }
 }

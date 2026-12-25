@@ -1,0 +1,96 @@
+.sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100dvh - env(safe-area-inset-top) - 28px);
+  margin: auto auto 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 26px 26px 0 0;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-raised);
+  transform: translateY(100%);
+  transition:
+    transform 0.38s var(--ease),
+    display 0.38s allow-discrete,
+    overlay 0.38s allow-discrete;
+}
+.sheet[open] {
+  transform: none;
+}
+.sheet:focus-visible {
+  outline: none;
+}
+.sheet::backdrop {
+  background: var(--veil-dark);
+  opacity: 0;
+  transition:
+    opacity 0.3s,
+    display 0.38s allow-discrete,
+    overlay 0.38s allow-discrete;
+}
+.sheet[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  .sheet[open] {
+    transform: translateY(100%);
+  }
+  .sheet[open]::backdrop {
+    opacity: 0;
+  }
+}
+.content {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+.header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 10px 8px 20px;
+  touch-action: none;
+  user-select: none;
+}
+/* Tells that the sheet can be pulled down. */
+.header::before {
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  width: 38px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--grip);
+  content: "";
+  translate: -50%;
+}
+.actions {
+  display: flex;
+}
+.body {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 2px 20px 12px;
+}
+.project {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  justify-self: start;
+  padding: 4px 0;
+  color: var(--hue);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+}
+.footer {
+  display: grid;
+  padding: 10px 20px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}

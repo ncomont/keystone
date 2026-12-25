@@ -18,12 +18,17 @@ small personal challenges with a deadline.
 ## Frame
 
 - **(owner)** A web app, in React, called **Keystone**, online and reachable from all their devices.
+- **(owner)** Works on tablets and phones. Tablets have the same display and interactions as computers. Phones
+  make good use of their screen: moving around, creating steps and linking them must not be a struggle, even
+  if that takes a simpler view than the map.
+- **(owner)** Every feature is available on every device: work is also managed on the move. When something is
+  too risky or does not fit on a small screen, it takes another way of doing it, not its removal.
 - **(owner)** A single user. Online, the app needs a login: as simple as possible, not easy to brute-force. A
   code received by email was chosen over a password.
 - **(owner)** Hosting and database are free, and not overkill for one person's data. Other projects
   should be able to live in the same place.
 - **(owner)** Nothing heavy: no backup system in the app, those of the host are enough. Undo several times in
-  a row, without a time limit; losing that on reload is fine.
+  a row, without a time limit, and redo when possible; losing that on reload is fine.
 - **(owner)** Changes of data format are migrated without the owner having to think about it.
 - **(owner)** Everything in the project is in English: interface, documentation, code, commits.
 - **(owner)** Local data is test data that can be dropped. Online data is real.
@@ -38,11 +43,15 @@ small personal challenges with a deadline.
 - **(owner)** Two levels, projects and steps, are enough for now. No steps inside steps.
 - **(owner)** A project that turns out to be too big can become a place of its own, with its own
   projects. Example: a workshop in the garden.
+- **(owner)** A place is not created before something was typed for it. A project or a step is shown at once,
+  but disappears if it is left empty.
 - **(owner)** The place is asked when creating a project. A project does not need to change place
   afterwards, so its card has no control for it.
 
 ### Dependencies
 
+- **(owner)** The order of projects must not be easy to break by accident. On phones, changing the links of a
+  project must be asked for first, and no single touch on an unexplained button removes a link.
 - **(owner)** Projects can block other projects, and steps can block other steps, drawn as links.
 - **(owner)** A step can also block a step of another project, since real cases exist: the duct under
   the path must be laid before the workshop gets its electricity, without waiting for the gravel.
@@ -68,6 +77,9 @@ small personal challenges with a deadline.
 - **(owner)** Serious but polished, a pleasure to use. A bland
   white and grey app was explicitly rejected.
 - **(owner)** Inspired by what works and looks good, Apple's products being the example given twice.
+- **(owner)** Light and airy: big, crowded cards were rejected.
+- **(owner)** The libraries used are thanked in the app, in a discreet place. Not on phones, where it
+  takes too much attention.
 - **(owner)** Clear: a button must look like a button, and one must always know where one is.
 - **(owner)** Information is filled in where it is shown, on the card, not in a panel on the side.
 

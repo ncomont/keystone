@@ -1,10 +1,29 @@
 :root {
   --ink: #13202b;
   --ink-soft: #556471;
+  --ink-hover: #2a3c4b;
   --line: rgb(19 32 43 / 0.1);
   --surface: #ffffff;
+  --surface-soft: #f7f9fa;
+  /* Behind everything; warm on one side and cool on the other when all places are shown. */
+  --paper: #fdfaf5;
+  --dawn: #fbe0cd;
+  --dusk: #c4dcf4;
   --field: #f1f4f6;
   --field-hover: #e8edf0;
+  /* Works on any background. */
+  --field-focus: rgb(19 32 43 / 0.06);
+  --hover: rgb(19 32 43 / 0.06);
+  /* Under a small icon, on white as on a color. */
+  --icon-hover: rgb(127 145 160 / 0.22);
+  /* Under the choice of a view or scale. */
+  --groove: rgb(19 32 43 / 0.09);
+  --grip: rgb(19 32 43 / 0.18);
+  --weekend: rgb(19 32 43 / 0.035);
+  --link: #8496a5;
+  /* Over what is behind a project, then a step. */
+  --veil: rgb(19 32 43 / 0.28);
+  --veil-dark: rgb(19 32 43 / 0.4);
 
   --blocked: #64707c;
   --ready: #1463d8;
@@ -16,14 +35,37 @@
   --radius-m: 13px;
   --radius-l: 20px;
 
-  --shadow-card: 0 1px 2px rgb(19 32 43 / 0.08), 0 8px 24px -6px rgb(19 32 43 / 0.16);
+  --shadow-control: 0 1px 3px rgb(19 32 43 / 0.16);
+  --shadow-card: 0 1px 2px rgb(19 32 43 / 0.06), 0 6px 18px -6px rgb(19 32 43 / 0.12);
+  --shadow-lifted: 0 1px 3px rgb(19 32 43 / 0.08), 0 14px 32px -8px rgb(19 32 43 / 0.2);
   --shadow-raised: 0 2px 6px rgb(19 32 43 / 0.1), 0 20px 48px -10px rgb(19 32 43 / 0.32);
 
+  --shadow-sheet: 0 30px 80px -10px rgb(19 32 43 / 0.55);
+
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* The bar at the bottom of phones: how far from the edge, and the room to leave for it. */
+  --bar-bottom: max(14px, env(safe-area-inset-bottom));
+  --bar-space: calc(var(--bar-bottom) + 84px);
+  /* Round buttons on either side of it, a little smaller. */
+  --round-bottom: calc(var(--bar-bottom) + 2px);
+
+  --button-height: 36px;
+  /* Elsewhere, Undo is alone at the bottom: open projects leave as much room above it as below. */
+  --undo-bottom: 20px;
+  --undo-space: calc(2 * var(--undo-bottom) + var(--button-height));
 
   /* Overridden by the color of each place. */
   --hue: #13202b;
   --hue-deep: #13202b;
+}
+@media (pointer: coarse) {
+  :root {
+    --button-height: 44px;
+  }
+}
+[data-color] {
+  --tint: color-mix(in srgb, var(--hue) 11%, white);
 }
 
 [data-color="clay"] {

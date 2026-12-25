@@ -17,7 +17,8 @@ heavy to maintain.
 ## Known limits
 
 - **Computing time online has not been measured** with a large plan.
-- **Not designed for phones** yet.
-- **A page left open does not notice changes made on another device** until it tries to save.
+- **Not designed for phones** yet: done in [milestone 3](3-phones-and-tablets.md).
+- **A page left open does not notice changes made on another device** until it tries to save: improved in
+  milestone 3.
 - **Going back in time** is done with Cloudflare's tools, up to 7 days.
-- **No redo.**
+- **No redo**: done in [milestone 4](4-polish.md).

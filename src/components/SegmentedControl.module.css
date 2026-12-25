@@ -6,7 +6,7 @@
   padding: 3px;
   border: 0;
   border-radius: 19px;
-  background: rgb(19 32 43 / 0.09);
+  background: var(--groove);
 }
 .option {
   display: flex;
@@ -27,5 +27,14 @@
 .option[aria-pressed="true"] {
   background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 1px 4px rgb(19 32 43 / 0.2);
+  box-shadow: var(--shadow-control);
+}
+@media (pointer: coarse) {
+  .control {
+    border-radius: 22px;
+  }
+  .option {
+    height: 38px;
+    border-radius: 19px;
+  }
 }

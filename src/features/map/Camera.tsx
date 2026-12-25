@@ -1,16 +1,27 @@
-import { useNodesInitialized, useReactFlow, type Viewport } from '@xyflow/react';
+import {
+  getNodesBounds,
+  getViewportForBounds,
+  type Node,
+  useNodesInitialized,
+  useOptionsStore,
+  useReactFlow,
+  useReactFlowStoreApi,
+  useViewportStore,
+  type Viewport,
+} from '@xyflow/react';
 import { useEffect, useRef } from 'react';
 import type { Position } from '../../../shared/plan.ts';
 import { CARD_WIDTH } from '../../../shared/positions.ts';
+import { MOVE_DURATION_MS } from '../../lib/motion.ts';
+import { TYPICAL_CARD_HEIGHT } from './layout.ts';
 
+/** Everything in view, without enlarging the cards. */
 export const FIT_OPTIONS = { maxZoom: 1, padding: '7%' } as const;
 /** Still readable, in case a click stops the movement halfway. */
 const AFAR = { maxZoom: 0.7, padding: '20%' } as const;
-export const CAMERA_DURATION_MS = 450;
 /** Below this, a new card would be too small to fill in. */
 const MIN_EDITING_ZOOM = 0.8;
 const APPROACH_ZOOM = 1.4;
-const TYPICAL_CARD_HEIGHT = 240;
 
 interface PlacedItem {
   id: string;
@@ -30,6 +41,7 @@ export function Camera({ items, openItemId, zoomInAtStart }: CameraProps) {
   useZoomInAtStart(zoomInAtStart);
   useShowNewItem(items);
   useApproachOpenItem(openItemId);
+  useFitOnRotation();
   return null;
 }
 
@@ -41,49 +53,105 @@ function useZoomInAtStart(isEnabled: boolean) {
   useEffect(() => {
     if (!isEnabled || !isReady || hasRun.current) return;
     hasRun.current = true;
-    fitView(AFAR).then(() => fitView({ ...FIT_OPTIONS, duration: CAMERA_DURATION_MS }));
+    fitView(AFAR).then(() => fitView({ ...FIT_OPTIONS, duration: MOVE_DURATION_MS }));
   }, [isEnabled, isReady, fitView]);
 }
 
+/** Goes to what was just created, and back if it disappears, as empty cards do when left. */
 function useShowNewItem(items: PlacedItem[]) {
-  const { getZoom, setCenter } = useReactFlow();
+  const { getViewport, getZoom, setCenter, setViewport } = useReactFlow();
   const knownIds = useRef(new Set(items.map(({ id }) => id)));
+  const visit = useRef<{ id: string; from: Viewport; at: Viewport | null } | null>(null);
+  /** Where the camera is going back to, if something else is created meanwhile. */
+  const returningTo = useRef<Viewport | null>(null);
 
   useEffect(() => {
+    const ids = new Set(items.map(({ id }) => id));
     const newItems = items.filter(({ id }) => !knownIds.current.has(id));
-    knownIds.current = new Set(items.map(({ id }) => id));
+    knownIds.current = ids;
+
+    const last = visit.current;
+    if (last && !ids.has(last.id)) {
+      visit.current = null;
+      // Someone who moved the map meanwhile is looking at something else.
+      if (!last.at || isSameView(last.at, getViewport())) {
+        returningTo.current = last.from;
+        setViewport(last.from, { duration: MOVE_DURATION_MS }).then(() => {
+          returningTo.current = null;
+        });
+      }
+    }
+
     const [item] = newItems;
     // Several at once come from undoing a deletion: nothing to fill in.
     if (!item || newItems.length > 1) return;
+    const current = { id: item.id, from: returningTo.current ?? getViewport(), at: null };
+    visit.current = current;
     setCenter(item.position.x + CARD_WIDTH / 2, item.position.y + TYPICAL_CARD_HEIGHT / 2, {
       zoom: Math.max(getZoom(), MIN_EDITING_ZOOM),
-      duration: CAMERA_DURATION_MS,
+      duration: MOVE_DURATION_MS,
+    }).then(() => {
+      if (visit.current === current) visit.current = { ...current, at: getViewport() };
     });
-  }, [items, getZoom, setCenter]);
+  }, [items, getViewport, getZoom, setCenter, setViewport]);
+}
+
+function isSameView(a: Viewport, b: Viewport): boolean {
+  return Math.hypot(a.x - b.x, a.y - b.y) < 1 && Math.abs(a.zoom - b.zoom) < 0.01;
 }
 
 function useApproachOpenItem(openItemId: string | null) {
   const { getNode, getViewport, setCenter, setViewport } = useReactFlow();
-  const isReady = useNodesInitialized();
+  const areCardsMeasured = useNodesInitialized();
+  // When the map opens on a project directly, it is first fitted to the screen.
+  const isFitted = useOptionsStore((store) => !store.fitViewQueued);
+  const isReady = areCardsMeasured && isFitted;
   const viewportBefore = useRef<Viewport | null>(null);
 
   useEffect(() => {
     if (!isReady) return;
-    // After the map has first been fitted to the screen, when it opens on a project directly.
-    const frame = requestAnimationFrame(() => {
-      const node = openItemId ? getNode(openItemId) : undefined;
-      if (node) {
-        viewportBefore.current ??= getViewport();
-        const { width = CARD_WIDTH, height = TYPICAL_CARD_HEIGHT } = node.measured ?? {};
-        setCenter(node.position.x + width / 2, node.position.y + height / 2, {
-          zoom: viewportBefore.current.zoom * APPROACH_ZOOM,
-          duration: CAMERA_DURATION_MS,
-        });
-      } else if (!openItemId && viewportBefore.current) {
-        setViewport(viewportBefore.current, { duration: CAMERA_DURATION_MS });
-        viewportBefore.current = null;
-      }
-    });
-    return () => cancelAnimationFrame(frame);
+    const node = openItemId ? getNode(openItemId) : undefined;
+    if (node) {
+      viewportBefore.current ??= getViewport();
+      const { width = CARD_WIDTH, height = TYPICAL_CARD_HEIGHT } = node.measured ?? {};
+      setCenter(node.position.x + width / 2, node.position.y + height / 2, {
+        zoom: viewportBefore.current.zoom * APPROACH_ZOOM,
+        duration: MOVE_DURATION_MS,
+      });
+    } else if (!openItemId && viewportBefore.current) {
+      setViewport(viewportBefore.current, { duration: MOVE_DURATION_MS });
+      viewportBefore.current = null;
+    }
   }, [isReady, openItemId, getNode, getViewport, setCenter, setViewport]);
+}
+
+/** Turning a tablet would otherwise leave part of the cards out of the screen. */
+function useFitOnRotation() {
+  const { fitView } = useReactFlow();
+  const isPortrait = useViewportStore(({ width, height }) =>
+    width === 0 || height === 0 ? null : height > width,
+  );
+  const wasPortrait = useRef(isPortrait);
+
+  useEffect(() => {
+    const hasTurned = wasPortrait.current !== null && wasPortrait.current !== isPortrait;
+    wasPortrait.current = isPortrait;
+    if (hasTurned) fitView({ ...FIT_OPTIONS, duration: MOVE_DURATION_MS });
+  }, [isPortrait, fitView]);
+}
+
+/** Shows all of these cards, even if the map does not have them at that place yet. */
+export function useShowCards(): (cards: Node[]) => void {
+  const { setViewport } = useReactFlow();
+  const { viewportStore, optionsStore } = useReactFlowStoreApi();
+
+  return (cards) => {
+    const { width, height } = viewportStore.getState();
+    const { minZoom } = optionsStore.getState();
+    const { maxZoom, padding } = FIT_OPTIONS;
+    const bounds = getNodesBounds(cards);
+    setViewport(getViewportForBounds(bounds, width, height, minZoom, maxZoom, padding), {
+      duration: MOVE_DURATION_MS,
+    });
+  };
 }

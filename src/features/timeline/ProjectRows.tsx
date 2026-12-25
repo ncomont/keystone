@@ -6,6 +6,7 @@ import { type Plan, type Project, stepsOf } from '../../../shared/plan.ts';
 import { isProjectDone, isStepDone } from '../../../shared/status.ts';
 import { navigate } from '../../lib/route.ts';
 import { describeDelay, displayName, formatDay } from '../../lib/text.ts';
+import { useOpenStep } from '../step/useOpenStep.ts';
 import styles from './ProjectRows.module.css';
 import { sortByStart } from './scale.ts';
 
@@ -21,7 +22,7 @@ export function ProjectRows({ plan, forecast, project, rangeStart }: ProjectRows
   const [isExpanded, setIsExpanded] = useState(false);
   const steps = sortByStart(stepsOf(plan, project.id), forecast.steps);
   const color = plan.places.find(({ id }) => id === project.placeId)?.color;
-  const open = () => navigate({ projectId: project.id });
+  const openStep = useOpenStep();
 
   return (
     <div className={styles.project} data-color={color}>
@@ -30,7 +31,7 @@ export function ProjectRows({ plan, forecast, project, rangeStart }: ProjectRows
         forecast={forecast.projects.get(project.id)}
         isDone={isProjectDone(plan, project)}
         rangeStart={rangeStart}
-        onOpen={open}
+        onOpen={() => navigate({ projectId: project.id })}
       >
         <button
           type="button"
@@ -52,7 +53,7 @@ export function ProjectRows({ plan, forecast, project, rangeStart }: ProjectRows
             isDone={isStepDone(step)}
             isStep
             rangeStart={rangeStart}
-            onOpen={open}
+            onOpen={() => openStep(step)}
           />
         ))}
     </div>

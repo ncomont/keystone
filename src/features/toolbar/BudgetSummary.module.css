@@ -1,0 +1,22 @@
+.budget {
+  display: grid;
+  flex: none;
+  line-height: 1.25;
+  text-align: right;
+  white-space: nowrap;
+}
+.budget strong {
+  font-weight: 650;
+}
+.detail {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+/* Always on two lines on phones: on one, the space between depended on the amounts. */
+[data-layout="phone"] .budget {
+  gap: 2px;
+  text-align: left;
+}
+[data-layout="phone"] .budget strong {
+  font-size: 20px;
+}

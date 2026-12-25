@@ -1,0 +1,35 @@
+.rails {
+  position: relative;
+  flex: none;
+}
+.junction {
+  position: absolute;
+  inset: 0 auto auto 0;
+  overflow: visible;
+}
+.junction path {
+  fill: none;
+  stroke: var(--link);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.junction path[data-partial="true"] {
+  stroke-dasharray: 4 5;
+}
+.junction circle {
+  fill: var(--surface);
+  stroke: var(--hue);
+  stroke-width: 3;
+}
+.line {
+  position: absolute;
+  /* Through the space below the card, up to the next row. */
+  bottom: calc(-1 * var(--row-gap));
+  width: 2px;
+  margin-left: -1px;
+  background: var(--link);
+}
+.line[data-partial="true"] {
+  background: repeating-linear-gradient(var(--link) 0 4px, transparent 4px 9px);
+}

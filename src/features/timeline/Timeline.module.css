@@ -1,4 +1,6 @@
 .timeline {
+  /* What sticks inside stays below the bar of phones. */
+  isolation: isolate;
   height: 100%;
   padding: 6px 24px 24px;
 }
@@ -18,7 +20,7 @@
   background: repeating-linear-gradient(
       90deg,
       transparent 0 calc(var(--day) * 5),
-      rgb(19 32 43 / 0.035) calc(var(--day) * 5) calc(var(--day) * 7)
+      var(--weekend) calc(var(--day) * 5) calc(var(--day) * 7)
     )
     var(--name-width) 0;
 }
@@ -27,7 +29,6 @@
   top: 0;
   z-index: 3;
   display: flex;
-  height: 62px;
   border-bottom: 1px solid var(--line);
   background: var(--surface);
 }
@@ -45,6 +46,7 @@
 .scale {
   position: relative;
   flex: 1;
+  height: 62px;
 }
 .month {
   position: absolute;
@@ -55,7 +57,7 @@
 }
 .month span {
   position: sticky;
-  left: calc(var(--name-width) + 6px);
+  left: calc(var(--name-width) + 10px);
   padding: 0 6px;
 }
 .week {
@@ -80,7 +82,8 @@
 }
 .todayLine {
   position: absolute;
-  top: 62px;
+  /* Starts behind the header, which hides it. */
+  top: 0;
   bottom: 0;
   left: calc(var(--name-width) + var(--today) + var(--day) / 2 - 1px);
   width: 2px;
@@ -100,4 +103,34 @@
   padding: 26px 20px 8px;
   background: var(--surface);
   box-shadow: 1px 0 var(--line);
+}
+
+/* On phones, titles go above the bars, which then have the whole width. */
+[data-layout="phone"] .timeline {
+  padding: 6px 0 0;
+}
+[data-layout="phone"] .scroller {
+  padding-bottom: var(--bar-space);
+  border-radius: var(--radius-l) var(--radius-l) 0 0;
+}
+[data-layout="phone"] .chart {
+  --name-width: 0px;
+}
+[data-layout="phone"] .header {
+  display: block;
+}
+[data-layout="phone"] .corner {
+  width: max-content;
+  padding: 20px 16px 10px;
+}
+[data-layout="phone"] .scale {
+  height: 55px;
+}
+[data-layout="phone"] .month {
+  top: 2px;
+}
+[data-layout="phone"] .undatedHeading span {
+  width: 100vw;
+  padding: 26px 16px 8px;
+  box-shadow: none;
 }

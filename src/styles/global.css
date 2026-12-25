@@ -10,6 +10,13 @@
 * {
   box-sizing: border-box;
 }
+html {
+  /* The app has its own feedback, and its own scrolling. */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
 body,
 h1,
 h2,
@@ -43,6 +50,8 @@ textarea {
   letter-spacing: inherit;
 }
 button {
+  /* No delay, and no zoom when tapping twice. */
+  touch-action: manipulation;
   cursor: pointer;
 }
 textarea {
@@ -58,9 +67,16 @@ textarea {
   outline: 2px solid var(--ready);
   outline-offset: 2px;
 }
+/* The cursor already tells where one types: a soft tint is enough. */
 input:focus-visible,
 textarea:focus-visible {
-  outline-offset: 0;
+  outline: none;
+}
+textarea {
+  transition: background 0.15s;
+}
+textarea:focus-visible {
+  background: var(--field-focus);
 }
 svg {
   flex: none;

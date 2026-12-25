@@ -1,4 +1,4 @@
-import { Plus, X } from 'lucide-react';
+import { ChevronLeft, Plus, X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { budgetOf } from '../../../shared/budget.ts';
 import { createStep } from '../../../shared/create.ts';
@@ -10,12 +10,16 @@ import { projectStatus } from '../../../shared/status.ts';
 import { Button, IconButton } from '../../components/Button.tsx';
 import { DateField } from '../../components/DateField.tsx';
 import { DelayNote } from '../../components/DelayNote.tsx';
+import { EmptyMessage } from '../../components/EmptyMessage.tsx';
 import { StatusBadge } from '../../components/StatusBadge.tsx';
 import { TextArea, TitleField } from '../../components/TextArea.tsx';
+import { useIsPhone } from '../../lib/layout.ts';
 import { formatEuros } from '../../lib/money.ts';
 import { navigate } from '../../lib/route.ts';
 import { displayName } from '../../lib/text.ts';
 import { usePlanStore } from '../../state/planStore.ts';
+import { StepsFlow } from '../flow/StepsFlow.tsx';
+import { ProjectLinks } from '../links/ProjectLinks.tsx';
 import { StepsMap } from '../map/StepsMap.tsx';
 import { ProjectMenu } from './ProjectMenu.tsx';
 import styles from './ProjectSheet.module.css';
@@ -37,6 +41,7 @@ export function ProjectSheet({ plan, forecast, project, isOpen, onClosed }: Proj
   useGrowFromCard(sheetRef, project.id, isOpen, onClosed);
   useEscape(close);
 
+  const isPhone = useIsPhone();
   const steps = stepsOf(plan, project.id);
   const color = plan.places.find(({ id }) => id === project.placeId)?.color ?? 'ocean';
   const { forecastCents, paidCents } = budgetOf(steps);
@@ -48,14 +53,30 @@ export function ProjectSheet({ plan, forecast, project, isOpen, onClosed }: Proj
   function handleAddStep() {
     const step = createStep(project.id, positionBelow(steps));
     change((current) => addStep(current, step));
+    if (isPhone) navigate({ stepId: step.id });
   }
 
   const addStepButton = (
-    <Button onClick={handleAddStep}>
+    <Button variant={isPhone ? 'primary' : 'secondary'} onClick={handleAddStep}>
       <Plus size={17} strokeWidth={2.4} />
       Add step
     </Button>
   );
+
+  const stepsProps = {
+    plan,
+    forecast,
+    projectId: project.id,
+    color,
+    emptyMessage: (
+      <EmptyMessage
+        title="Break it down into steps"
+        text="Then link them in the order they have to be done."
+      >
+        {addStepButton}
+      </EmptyMessage>
+    ),
+  };
 
   return (
     <>
@@ -83,10 +104,10 @@ export function ProjectSheet({ plan, forecast, project, isOpen, onClosed }: Proj
               value={project.name}
               onChange={(name) => update({ name })}
             />
-            {addStepButton}
+            {!isPhone && addStepButton}
             <ProjectMenu project={project} />
-            <IconButton label="Close project" onClick={close}>
-              <X size={20} />
+            <IconButton label="Close project" className={styles.close} onClick={close}>
+              {isPhone ? <ChevronLeft size={26} /> : <X size={20} />}
             </IconButton>
           </div>
           <div className={styles.facts}>
@@ -110,23 +131,17 @@ export function ProjectSheet({ plan, forecast, project, isOpen, onClosed }: Proj
             </div>
           </div>
         </header>
-        <div className={styles.map}>
-          <StepsMap
-            plan={plan}
-            forecast={forecast}
-            projectId={project.id}
-            color={color}
-            emptyMessage={
-              <>
-                <div>
-                  <h2>Break it down into steps</h2>
-                  <p>Then link them in the order they have to be done.</p>
-                </div>
-                {addStepButton}
-              </>
-            }
-          />
-        </div>
+        {isPhone ? (
+          <div className={styles.flow}>
+            <StepsFlow {...stepsProps} />
+            {plan.projects.length > 1 && <ProjectLinks plan={plan} project={project} />}
+            {steps.length > 0 && <div className={styles.addStep}>{addStepButton}</div>}
+          </div>
+        ) : (
+          <div className={styles.map}>
+            <StepsMap {...stepsProps} />
+          </div>
+        )}
       </section>
     </>
   );
@@ -142,14 +157,15 @@ function Fact({ label, value }: { label: string; value: string }) {
 }
 
 function close() {
-  navigate({ projectId: null });
+  navigate({ projectId: null, stepId: null });
 }
 
 /** Escape first closes an open menu, or leaves the field being edited. */
 function useEscape(onEscape: () => void) {
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key !== 'Escape' || document.querySelector(':popover-open')) return;
+      // Those close by themselves.
+      if (event.key !== 'Escape' || document.querySelector(':popover-open, dialog[open]')) return;
       if (document.activeElement instanceof HTMLElement && isTextField(document.activeElement)) {
         document.activeElement.blur();
       } else {

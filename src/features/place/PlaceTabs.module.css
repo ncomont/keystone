@@ -1,35 +1,54 @@
 .tabs {
+  --tab-height: 34px;
+  --tab-padding: 13px;
+  --mark-size: 22px;
+  /* On either side of the dot or pencil: before it, then between it and the title. */
+  --mark-inset: 8px;
+  --mark-gap: 6px;
   display: flex;
   gap: 4px;
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
 }
-.place {
+.pill {
   display: flex;
+  flex: none;
   align-items: center;
-}
-.tab {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  height: 34px;
-  padding: 0 13px;
-  border-radius: 17px;
+  height: var(--tab-height);
+  border-radius: calc(var(--tab-height) / 2);
   color: var(--ink-soft);
   font-weight: 600;
   white-space: nowrap;
 }
-.tab:hover {
-  background: rgb(19 32 43 / 0.06);
+.pill:hover {
+  background: var(--hover);
   color: var(--ink);
 }
-.tab:focus-visible {
-  outline-offset: -2px;
-}
-.tab[aria-current] {
+.pill[aria-current],
+.pill[data-current] {
   background: var(--hue);
   color: white;
+}
+.tab {
+  gap: 10px;
+  padding: 0 var(--tab-padding);
+}
+.place {
+  gap: var(--mark-gap);
+  padding: 0 var(--tab-padding) 0 var(--mark-inset);
+}
+.pill:focus-visible,
+.edit:focus-visible,
+.title:focus-visible {
+  outline-offset: -2px;
+}
+.mark {
+  display: grid;
+  place-items: center;
+  width: var(--mark-size);
+  height: var(--mark-size);
+  border-radius: 50%;
 }
 .dot {
   width: 9px;
@@ -37,6 +56,37 @@
   border-radius: 50%;
   background: var(--hue);
 }
-.tab[aria-current] .dot {
-  background: white;
+/* As tall as the tab, around a smaller disc: easier to click than it looks. */
+.edit {
+  height: 100%;
+  padding: 0 var(--mark-gap) 0 var(--mark-inset);
+  border-radius: calc(var(--tab-height) / 2) 0 0 calc(var(--tab-height) / 2);
+}
+.edit .mark {
+  transition: background 0.15s;
+}
+.edit:hover .mark {
+  background: rgb(255 255 255 / 0.22);
+}
+.title {
+  height: 100%;
+  padding: 0 var(--tab-padding) 0 0;
+  border-radius: 0 calc(var(--tab-height) / 2) calc(var(--tab-height) / 2) 0;
+  font-weight: inherit;
+}
+.edit:focus-visible,
+.title:focus-visible {
+  outline-color: white;
+}
+@media (pointer: coarse) {
+  .tabs {
+    --tab-height: 42px;
+    --tab-padding: 16px;
+    --mark-inset: 11px;
+  }
+}
+/* Up to the edges, to show that there may be more. */
+[data-layout="phone"] .tabs {
+  margin: 0 -16px;
+  padding: 0 16px;
 }

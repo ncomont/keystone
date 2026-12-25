@@ -29,7 +29,7 @@ interface ProjectsMapProps {
 
 export function ProjectsMap(props: ProjectsMapProps) {
   const { plan, forecast, projects, showPlaces, openProjectId, emptyMessage } = props;
-  const change = usePlanStore((store) => store.change);
+  const { change, leave } = usePlanStore();
   const items = useMemo(
     () =>
       projects.map((project): MapItem => {
@@ -70,6 +70,7 @@ export function ProjectsMap(props: ProjectsMapProps) {
       emptyMessage={emptyMessage}
       openItemId={openProjectId}
       onAddNext={handleAddNext}
+      onTurnTo={(itemId) => leave(items.map(({ id }) => id).filter((id) => id !== itemId))}
       onMove={(positions) => change((current) => moveProjects(current, positions))}
       onLink={(blocker, blocked) => change((current) => linkProjects(current, blocker, blocked))}
       onUnlink={(blocker, blocked) =>

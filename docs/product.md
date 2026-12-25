@@ -19,7 +19,8 @@ What the app does today, and the rules it follows. Update it with every change o
   of steps without a price, follow the tab.
 - Opening a project shows it on top of the current view. The close button, a click outside, the
   browser's back button and Escape all go back. Escape first closes an open menu or leaves a field.
-- The view, the place and the open project are in the address, so reloading keeps them.
+- The view, the place and the open project (on phones, the open step) are in the address, so reloading keeps
+  them. Closing something goes back in the browser's history: the back button does not open it again.
 
 ## Map
 
@@ -36,6 +37,43 @@ What the app does today, and the rules it follows. Update it with every change o
   information, and is removed from the step concerned.
 - **New project** asks for the place, unless a place's tab is open. The new card appears below the
   others, with the cursor in its title.
+
+## Cards left empty
+
+A project or a step just created is only saved once something is filled in. Left before that, it disappears: by a
+click on the map or on another card, the Tab key, going to another place or view, or closing it if it was open.
+The map then goes back to where it was, and there is nothing to undo.
+
+- Filled in means a title, notes, an amount, a date, a duration, a status, or steps for a project.
+- Moving the map, zooming, dragging the card, using its menu or clicking an empty part of the toolbar is not
+  leaving it. Undoing or redoing something else is.
+- It also stays once a link other than the one it was created with is drawn.
+- Older items are never removed this way. One still empty when the page is reloaded is gone.
+
+## Tablets
+
+Same display and interactions as on a computer, by touch: drag cards, pinch to zoom, drag the "+" to link.
+Touching a link shows its trash button, since there is no hovering. Turning the tablet shows the whole map
+again. The budget is next to the places, as in any window up to 1180 px wide.
+
+## Phones
+
+Below 641 px wide, or on a touch screen less than 501 px high, the layout changes. The plan is the same.
+
+- **Bars.** Places and totals at the top; at the bottom, within reach of the thumb, Undo and Redo, the three views and
+  the "+" that creates a project.
+- **Map** becomes a list, from top to bottom in the order of the work. Links are drawn on the side, like the
+  lines of a metro map; dashed when only some steps are linked. Linked cards stay together. Positions on
+  the map do not change; between unrelated cards, they decide which comes first.
+- Touching a card opens it. Its **"+"** adds the next one, already linked, and opens it.
+- **A project** is a full page: its fields, its steps as a list, then the projects it comes after and
+  before. Touching one opens it. **Change links** then allows adding and removing them, until **Done**.
+- **A step** rises from the bottom with all its fields. The cross, a pull downwards, a touch outside or the
+  back gesture close it. "Add the next step" goes on without closing.
+- **Linking** is picking from a list, under "Comes after" and "Comes before". Steps of the same project come
+  first, then those of the others; projects are grouped by place. Only links that are allowed are offered. Touching a linked item opens it;
+  the menu next to it removes the link.
+- **Timeline** starts in months, with titles above the bars. **To do** opens the step itself.
 
 ## Statuses
 
@@ -105,11 +143,18 @@ the projects that still have no steps and are not blocked. Status can be changed
 
 ## Places
 
-- The current tab has a pencil to change title, color and notes.
+- **New place** opens a panel asking for a title, a color and notes. The place is created with Enter, the button
+  or a click outside, only if it has a title. Escape creates nothing.
+- The current tab has a pencil, instead of its dot, to change title, color and notes.
 - Only an empty place can be deleted, and never the last one.
 - **Turn into a place**, in a project's "⋯" menu: each step becomes a project of the new place and
   keeps its progress, amounts, dates and links, with itself as its only step. What came before the
   project now comes before its first steps; what waited for it waits for its last ones.
+
+## About
+
+The "i" next to the app's title says what the app is and thanks the libraries it uses, with their license and a
+link. Phones do not have it.
 
 ## Signing in
 
@@ -124,7 +169,10 @@ app itself has no page for this.
   then saved by itself.
 - If the plan was changed in another tab or on another device, or the app was updated, this one refuses to save and asks to be
   reloaded.
+- Coming back to the page picks up what was changed on another device, if nothing is waiting to be saved here.
+  What could be undone is then forgotten.
 - **Undo** goes back one change at a time, up to 100, with the button at the bottom or Cmd+Z. Letters
   typed in a row count as one change. Reloading the page forgets what could be undone.
+- **Redo** (Cmd+Shift+Z) does again what was undone. It appears after an undo, and goes away at the next change.
 - Deleting, removing a link and turning a project into a place are immediate: the button then also says
   what was done. In a text field, Cmd+Z is the browser's own and only undoes typing.

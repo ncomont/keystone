@@ -5,23 +5,23 @@
   overflow: hidden;
   border-radius: var(--radius-s);
   background: var(--surface);
-  box-shadow: 0 1px 3px rgb(19 32 43 / 0.16);
+  box-shadow: var(--shadow-control);
 }
 .empty {
   position: absolute;
   inset: 0;
   z-index: 5;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 16px;
-  max-width: 340px;
-  margin: auto;
-  color: var(--ink-soft);
-  text-align: center;
+  pointer-events: none;
 }
-.empty h2 {
-  margin-bottom: 4px;
-  color: var(--ink);
-  font-size: 22px;
+.empty button {
+  pointer-events: auto;
+}
+@media (pointer: coarse) {
+  .controls {
+    --xy-controls-button-size: 42px;
+  }
+  .controls button {
+    width: 42px;
+    height: 42px;
+  }
 }

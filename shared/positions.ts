@@ -2,8 +2,8 @@ import type { Position } from './plan.ts';
 
 /** Where to put cards so that they do not cover each other. */
 
-export const CARD_WIDTH = 280;
-const HORIZONTAL_SPACING = CARD_WIDTH + 100;
+export const CARD_WIDTH = 260;
+const HORIZONTAL_SPACING = CARD_WIDTH + 120;
 const VERTICAL_SPACING = 340;
 
 interface Placed {

@@ -4,3 +4,10 @@
   border-radius: 50%;
   background: var(--hue);
 }
+button.round {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: var(--shadow-raised);
+}

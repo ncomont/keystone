@@ -39,7 +39,7 @@ export function ParsedField<T>(props: ParsedFieldProps<T>) {
           onBlur={commit}
           onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
         />
-        {value !== null && suffix}
+        {value !== null && suffix && <span className={styles.suffix}>{suffix}</span>}
       </span>
     </label>
   );

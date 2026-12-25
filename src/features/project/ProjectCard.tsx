@@ -1,10 +1,11 @@
-import { ChevronRight, MapPin } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { budgetOf } from '../../../shared/budget.ts';
 import type { Forecast } from '../../../shared/forecast.ts';
 import { updateProject } from '../../../shared/operations.ts';
 import { type Place, type Plan, type Project, stepsOf } from '../../../shared/plan.ts';
 import { projectStatus } from '../../../shared/status.ts';
 import { DelayNote } from '../../components/DelayNote.tsx';
+import { PlaceLabel } from '../../components/PlaceLabel.tsx';
 import { StatusBadge } from '../../components/StatusBadge.tsx';
 import { TitleField } from '../../components/TextArea.tsx';
 import { formatEuros } from '../../lib/money.ts';
@@ -30,12 +31,12 @@ export function ProjectCard({ plan, project, place, forecast }: ProjectCardProps
   const { forecastCents, unpricedSteps } = budgetOf(steps);
 
   return (
-    <div className={styles.card} data-project-card={project.id}>
+    <div className={styles.card} data-card={project.id}>
       <div className={styles.header}>
-        <StatusBadge status={status} />
+        <StatusBadge status={status} isPlain />
         <ProjectMenu project={project} />
       </div>
-      <div>
+      <div className={styles.heading}>
         <TitleField
           className={styles.title}
           label="Project title"
@@ -43,12 +44,7 @@ export function ProjectCard({ plan, project, place, forecast }: ProjectCardProps
           value={project.name}
           onChange={(name) => change((current) => updateProject(current, project.id, { name }))}
         />
-        {place && (
-          <span className={styles.place}>
-            <MapPin size={13} strokeWidth={2.4} />
-            {displayName(place)}
-          </span>
-        )}
+        {place && <PlaceLabel place={place} />}
       </div>
       <DelayNote forecast={forecast} />
       {steps.length > 0 && (
@@ -70,7 +66,7 @@ export function ProjectCard({ plan, project, place, forecast }: ProjectCardProps
         onClick={() => navigate({ projectId: project.id })}
       >
         {steps.length > 0 ? <StepProgress steps={steps} /> : 'Add steps'}
-        <ChevronRight size={16} strokeWidth={2.4} />
+        <ChevronRight size={15} strokeWidth={2.4} />
       </button>
     </div>
   );

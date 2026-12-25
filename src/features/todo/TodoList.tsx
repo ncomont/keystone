@@ -3,10 +3,12 @@ import type { Forecast, PlanForecast } from '../../../shared/forecast.ts';
 import { type Plan, type Project, type Step, stepsOf } from '../../../shared/plan.ts';
 import { availableSteps, projectStatus } from '../../../shared/status.ts';
 import { DelayNote } from '../../components/DelayNote.tsx';
+import { EmptyMessage } from '../../components/EmptyMessage.tsx';
 import { formatEuros } from '../../lib/money.ts';
 import { navigate } from '../../lib/route.ts';
 import { displayName, formatDate } from '../../lib/text.ts';
 import { StepStatusMenu } from '../step/StepStatusMenu.tsx';
+import { useOpenStep } from '../step/useOpenStep.ts';
 import styles from './TodoList.module.css';
 
 interface TodoListProps {
@@ -40,10 +42,10 @@ export function TodoList({ plan, forecast, projects }: TodoListProps) {
 
   if (todos.length + toDefine.length === 0) {
     return (
-      <div className={styles.empty}>
-        <h2>Nothing to do right now</h2>
-        <p>Steps show up here as soon as nothing blocks them.</p>
-      </div>
+      <EmptyMessage
+        title="Nothing to do right now"
+        text="Steps show up here as soon as nothing blocks them."
+      />
     );
   }
 
@@ -64,7 +66,13 @@ export function TodoList({ plan, forecast, projects }: TodoListProps) {
         <Group title="Projects to break down into steps" count={toDefine.length}>
           {toDefine.map((project) => (
             <li key={project.id} className={styles.row} data-color={colorOf(plan, project)}>
-              <OpenButton project={project} title={displayName(project)} />
+              <button
+                type="button"
+                className={styles.open}
+                onClick={() => navigate({ projectId: project.id })}
+              >
+                <strong>{displayName(project)}</strong>
+              </button>
             </li>
           ))}
         </Group>
@@ -84,38 +92,20 @@ function Group({ title, count, children }: { title: string; count: number; child
 }
 
 function TodoRow({ plan, step, project, forecast }: Todo & { plan: Plan }) {
+  const openStep = useOpenStep();
   return (
     <li className={styles.row} data-color={colorOf(plan, project)}>
-      <OpenButton project={project} title={displayName(step)} detail={displayName(project)}>
+      <button type="button" className={styles.open} onClick={() => openStep(step)}>
+        <strong>{displayName(step)}</strong>
+        <span className={styles.detail}>{displayName(project)}</span>
         <DelayNote forecast={forecast} />
-      </OpenButton>
-      <span className={styles.figure}>
-        {step.estimateCents !== null && formatEuros(step.estimateCents)}
-      </span>
-      <span className={styles.figure}>{step.dueDate && formatDate(step.dueDate)}</span>
-      <StepStatusMenu plan={plan} step={step} />
+      </button>
+      <div className={styles.facts}>
+        <span>{step.estimateCents !== null && formatEuros(step.estimateCents)}</span>
+        <span>{step.dueDate && formatDate(step.dueDate)}</span>
+        <StepStatusMenu plan={plan} step={step} />
+      </div>
     </li>
-  );
-}
-
-interface OpenButtonProps {
-  project: Project;
-  title: string;
-  detail?: string;
-  children?: ReactNode;
-}
-
-function OpenButton({ project, title, detail, children }: OpenButtonProps) {
-  return (
-    <button
-      type="button"
-      className={styles.open}
-      onClick={() => navigate({ projectId: project.id })}
-    >
-      <strong>{title}</strong>
-      {detail && <span className={styles.detail}>{detail}</span>}
-      {children}
-    </button>
   );
 }
 

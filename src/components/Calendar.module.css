@@ -53,3 +53,12 @@
 .clear:hover {
   background: var(--field);
 }
+@media (pointer: coarse) {
+  .grid {
+    grid-template-columns: repeat(7, 42px);
+  }
+  .day {
+    height: 42px;
+    font-size: 16px;
+  }
+}
