@@ -18,6 +18,9 @@ export const STEP_STATUS_LABELS: Record<StepStatus, string> = {
   done: 'Done',
 };
 
+/** Among the steps of a project, to pick all of them at once. */
+export const WHOLE_PROJECT = 'The whole project';
+
 export function displayName(item: { name: string }): string {
   return item.name.trim() || 'Untitled';
 }

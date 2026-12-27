@@ -80,9 +80,13 @@ function exists(plan: Plan, id: string): boolean {
 }
 
 function linkCountOf(plan: Plan, id: string): number {
-  return [...plan.projectLinks, ...plan.stepLinks].filter(
-    ({ blockerId, blockedId }) => blockerId === id || blockedId === id,
-  ).length;
+  const links = [
+    ...plan.projectLinks,
+    ...plan.stepLinks,
+    ...plan.projectToStepLinks,
+    ...plan.stepToProjectLinks,
+  ];
+  return links.filter(({ blockerId, blockedId }) => blockerId === id || blockedId === id).length;
 }
 
 function hasText(...texts: string[]): boolean {

@@ -1,6 +1,13 @@
 import { expect, test } from 'vitest';
 import type { Plan, StepStatus } from './plan.ts';
-import { availableSteps, canSetStatus, partialLinks, projectStatus, stepStatus } from './status.ts';
+import {
+  availableSteps,
+  canSetStatus,
+  partialLinks,
+  pendingBlockers,
+  projectStatus,
+  stepStatus,
+} from './status.ts';
 import { makeLinks, makePlan, makeProject, makeStep } from './testing.ts';
 
 function statuses(plan: Plan) {
@@ -92,4 +99,51 @@ test.each([
     }).toEqual(expected);
     expect(canSetStatus(plan, tiling, 'todo')).toBe(true);
   }
+});
+
+test('a step waits for a whole project, without the rest of its own', () => {
+  const planWith = (status: StepStatus) =>
+    makePlan({
+      projects: [makeProject('workshop'), makeProject('bedroom')],
+      steps: [
+        makeStep('walls', 'workshop', { status }),
+        makeStep('move', 'bedroom'),
+        makeStep('door', 'bedroom'),
+      ],
+      projectToStepLinks: makeLinks(['workshop', 'move']),
+    });
+  expect(statuses(planWith('todo'))).toMatchObject({ move: 'blocked', door: 'ready' });
+  expect(statuses(planWith('done'))).toMatchObject({ move: 'ready' });
+  expect(canSetStatus(planWith('todo'), makeStep('move', 'bedroom'), 'in_progress')).toBe(false);
+  expect(canSetStatus(planWith('in_progress'), makeStep('move', 'bedroom'), 'in_progress')).toBe(
+    true,
+  );
+  expect(partialLinks(planWith('todo'))).toEqual(makeLinks(['workshop', 'bedroom']));
+});
+
+test('a project blocking both a step and its project is only named once', () => {
+  const plan = makePlan({
+    projects: [makeProject('workshop'), makeProject('bedroom')],
+    steps: [makeStep('move', 'bedroom')],
+    projectLinks: makeLinks(['workshop', 'bedroom']),
+    projectToStepLinks: makeLinks(['workshop', 'move']),
+  });
+  const { projects } = pendingBlockers(plan, makeStep('move', 'bedroom'));
+  expect(projects.map(({ id }) => id)).toEqual(['workshop']);
+});
+
+test('a whole project waits for a single step of another one', () => {
+  const planWith = (status: StepStatus) =>
+    makePlan({
+      projects: [makeProject('bathroom'), makeProject('bedroom')],
+      steps: [
+        makeStep('drain', 'bathroom', { status }),
+        makeStep('tiling', 'bathroom'),
+        makeStep('floor', 'bedroom'),
+      ],
+      stepToProjectLinks: makeLinks(['drain', 'bedroom']),
+    });
+  expect(statuses(planWith('todo'))).toMatchObject({ bedroom: 'blocked', floor: 'blocked' });
+  expect(statuses(planWith('done'))).toMatchObject({ bedroom: 'ready', floor: 'ready' });
+  expect(partialLinks(planWith('todo'))).toEqual(makeLinks(['bathroom', 'bedroom']));
 });

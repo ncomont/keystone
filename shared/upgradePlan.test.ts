@@ -24,3 +24,8 @@ test('refuses a version without an upgrade, or newer than the app', () => {
 test('refuses an upgrade that gives an invalid plan', () => {
   expect(() => upgradePlan(plan, 2, { 2: () => ({}) }, 3)).toThrow();
 });
+
+test('version 2 had no links between a project and a step', () => {
+  const { projectToStepLinks, stepToProjectLinks, ...version2 } = plan;
+  expect(upgradePlan(version2, 2)).toEqual(plan);
+});

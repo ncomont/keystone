@@ -1,46 +1,35 @@
 import { Ellipsis, Plus, Unlink } from 'lucide-react';
-import { type ReactNode, useState } from 'react';
+import type { ReactNode } from 'react';
 import buttonStyles from '../../components/Button.module.css';
-import { MenuHeading, MenuItem } from '../../components/MenuItem.tsx';
+import { MenuItem } from '../../components/MenuItem.tsx';
 import { Popover } from '../../components/Popover.tsx';
+import { ChoiceList } from './ChoiceList.tsx';
+import type { ChoiceGroup } from './choices.ts';
 import styles from './LinkField.module.css';
 
-interface Choice {
-  id: string;
+export interface LinkedItem {
+  key: string;
   title: string;
-}
-
-export interface LinkedItem extends Choice {
   /** Where it is, when that is not obvious. */
   detail?: string;
-}
-
-export interface ChoiceGroup {
-  id: string;
-  title: string;
-  choices: Choice[];
+  onOpen: () => void;
+  onRemove: () => void;
 }
 
 interface LinkFieldProps {
   icon: ReactNode;
   label: string;
   items: LinkedItem[];
-  onOpen: (id: string) => void;
-  /** Absent when links are only shown. */
-  editing?: LinkEditing;
-}
-
-interface LinkEditing {
   /** What can be added without creating a deadlock. */
   groups: ChoiceGroup[];
-  onAdd: (id: string) => void;
-  onRemove: (id: string) => void;
+  /** Links are only shown otherwise. */
+  isEditing: boolean;
 }
 
 /** What comes before or after something, as a list: for phones, where links are not drawn. */
 export function LinkField(props: LinkFieldProps) {
-  const { icon, label, items, onOpen, editing } = props;
-  const canAdd = editing !== undefined && editing.groups.length > 0;
+  const { icon, label, items, groups, isEditing } = props;
+  const canAdd = isEditing && groups.length > 0;
   if (items.length === 0 && !canAdd) return null;
 
   return (
@@ -55,27 +44,19 @@ export function LinkField(props: LinkFieldProps) {
             label={`${label}: add`}
             align="end"
           >
-            {(close) => (
-              <Choices
-                groups={editing.groups}
-                onPick={(id) => {
-                  editing.onAdd(id);
-                  close();
-                }}
-              />
-            )}
+            {(close) => <ChoiceList groups={groups} close={close} />}
           </Popover>
         )}
       </div>
       {items.length > 0 && (
         <ul>
-          {items.map(({ id, title, detail }) => (
-            <li key={id} className={styles.item}>
-              <button type="button" className={styles.open} onClick={() => onOpen(id)}>
+          {items.map(({ key, title, detail, onOpen, onRemove }) => (
+            <li key={key} className={styles.item}>
+              <button type="button" className={styles.open} onClick={onOpen}>
                 {title}
                 {detail && <span className={styles.detail}>{detail}</span>}
               </button>
-              {editing && (
+              {isEditing && (
                 <Popover
                   triggerClassName={`${buttonStyles.icon} ${styles.more}`}
                   trigger={<Ellipsis size={18} />}
@@ -83,11 +64,7 @@ export function LinkField(props: LinkFieldProps) {
                   align="end"
                 >
                   {() => (
-                    <MenuItem
-                      icon={<Unlink size={16} />}
-                      isDestructive
-                      onClick={() => editing.onRemove(id)}
-                    >
+                    <MenuItem icon={<Unlink size={16} />} isDestructive onClick={onRemove}>
                       Remove this link
                     </MenuItem>
                   )}
@@ -98,26 +75,5 @@ export function LinkField(props: LinkFieldProps) {
         </ul>
       )}
     </section>
-  );
-}
-
-/** Starts with the first group, the closest one; the others are one tap away. */
-function Choices({ groups, onPick }: { groups: ChoiceGroup[]; onPick: (id: string) => void }) {
-  const [showsAll, setShowsAll] = useState(groups.length === 1);
-  const visible = showsAll ? groups : groups.slice(0, 1);
-  return (
-    <>
-      {visible.map((group) => (
-        <section key={group.id}>
-          <MenuHeading>{group.title}</MenuHeading>
-          {group.choices.map(({ id, title }) => (
-            <MenuItem key={id} onClick={() => onPick(id)}>
-              {title}
-            </MenuItem>
-          ))}
-        </section>
-      ))}
-      {!showsAll && <MenuItem onClick={() => setShowsAll(true)}>Other projects…</MenuItem>}
-    </>
   );
 }

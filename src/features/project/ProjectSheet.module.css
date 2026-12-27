@@ -84,10 +84,10 @@
 .notes:hover {
   background: var(--field);
 }
-.delay:empty {
+.note:empty {
   display: none;
 }
-.delay {
+.note {
   padding: 6px 12px;
   border-radius: 14px;
   background: white;

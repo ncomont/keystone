@@ -1,4 +1,11 @@
-import { withoutItems, withoutLink } from './links.ts';
+import {
+  type ItemRef,
+  LINK_LISTS,
+  projectRef,
+  stepRef,
+  withoutLink,
+  withoutLinksOf,
+} from './links.ts';
 import {
   type Place,
   type Plan,
@@ -8,7 +15,7 @@ import {
   type StepStatus,
   stepsOf,
 } from './plan.ts';
-import { canLinkProjects, canLinkSteps } from './precedence.ts';
+import { canLinkItems } from './precedence.ts';
 import { canSetStatus } from './status.ts';
 
 /**
@@ -61,18 +68,8 @@ export function removeProject(plan: Plan, projectId: string): Plan {
     ...plan,
     projects: plan.projects.filter(({ id }) => id !== projectId),
     steps: plan.steps.filter((step) => step.projectId !== projectId),
-    projectLinks: withoutItems(plan.projectLinks, [projectId]),
-    stepLinks: withoutItems(plan.stepLinks, stepIds),
+    ...withoutLinksOf(plan, [projectRef(projectId), ...stepIds.map(stepRef)]),
   };
-}
-
-export function linkProjects(plan: Plan, blockerId: string, blockedId: string): Plan {
-  if (!canLinkProjects(plan, blockerId, blockedId)) return plan;
-  return { ...plan, projectLinks: [...plan.projectLinks, { blockerId, blockedId }] };
-}
-
-export function unlinkProjects(plan: Plan, blockerId: string, blockedId: string): Plan {
-  return { ...plan, projectLinks: withoutLink(plan.projectLinks, blockerId, blockedId) };
 }
 
 // ----- Steps -----
@@ -100,18 +97,38 @@ export function removeStep(plan: Plan, stepId: string): Plan {
   return {
     ...plan,
     steps: plan.steps.filter(({ id }) => id !== stepId),
-    stepLinks: withoutItems(plan.stepLinks, [stepId]),
+    ...withoutLinksOf(plan, [stepRef(stepId)]),
   };
 }
 
-/** For two steps of the same project or of different ones. */
+// ----- Links -----
+
+/** Between projects, steps of the same project or of different ones, or one and the other. */
+export function linkItems(plan: Plan, blocker: ItemRef, blocked: ItemRef): Plan {
+  if (!canLinkItems(plan, blocker, blocked)) return plan;
+  const list = LINK_LISTS[blocker.type][blocked.type];
+  return { ...plan, [list]: [...plan[list], { blockerId: blocker.id, blockedId: blocked.id }] };
+}
+
+export function unlinkItems(plan: Plan, blocker: ItemRef, blocked: ItemRef): Plan {
+  const list = LINK_LISTS[blocker.type][blocked.type];
+  return { ...plan, [list]: withoutLink(plan[list], blocker.id, blocked.id) };
+}
+
+export function linkProjects(plan: Plan, blockerId: string, blockedId: string): Plan {
+  return linkItems(plan, projectRef(blockerId), projectRef(blockedId));
+}
+
+export function unlinkProjects(plan: Plan, blockerId: string, blockedId: string): Plan {
+  return unlinkItems(plan, projectRef(blockerId), projectRef(blockedId));
+}
+
 export function linkSteps(plan: Plan, blockerId: string, blockedId: string): Plan {
-  if (!canLinkSteps(plan, blockerId, blockedId)) return plan;
-  return { ...plan, stepLinks: [...plan.stepLinks, { blockerId, blockedId }] };
+  return linkItems(plan, stepRef(blockerId), stepRef(blockedId));
 }
 
 export function unlinkSteps(plan: Plan, blockerId: string, blockedId: string): Plan {
-  return { ...plan, stepLinks: withoutLink(plan.stepLinks, blockerId, blockedId) };
+  return unlinkItems(plan, stepRef(blockerId), stepRef(blockedId));
 }
 
 // ----- Any item -----

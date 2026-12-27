@@ -1,5 +1,5 @@
 import { nextColor } from './create.ts';
-import { blockedBy, blockersOf, withoutItems } from './links.ts';
+import { blockedBy, blockersOf, projectRef, unlocks, waitsFor, withoutLinksOf } from './links.ts';
 import { type Link, type Plan, type Project, type Step, stepsOf } from './plan.ts';
 import { offsetBelow } from './positions.ts';
 
@@ -22,6 +22,9 @@ export function convertToPlace(plan: Plan, projectId: string): Plan {
   const innerLinks = plan.stepLinks.filter(isInside);
   const firstSteps = steps.filter(({ id }) => blockersOf(steps, innerLinks, id).length === 0);
   const lastSteps = steps.filter(({ id }) => blockedBy(steps, innerLinks, id).length === 0);
+  const before = waitsFor(plan, projectRef(projectId));
+  const after = unlocks(plan, projectRef(projectId));
+  const links = withoutLinksOf(plan, [projectRef(projectId)]);
   const offset = offsetBelow(others, steps);
 
   return {
@@ -32,12 +35,14 @@ export function convertToPlace(plan: Plan, projectId: string): Plan {
     projects: [...others, ...steps.map((step) => toProject(step, project.id, offset))],
     steps: plan.steps.map((step) => (stepIds.has(step.id) ? toOnlyStep(step) : step)),
     projectLinks: [
-      ...withoutItems(plan.projectLinks, [projectId]),
+      ...links.projectLinks,
       ...innerLinks,
-      ...linkAll(blockersOf(plan.projects, plan.projectLinks, projectId), firstSteps),
-      ...linkAll(lastSteps, blockedBy(plan.projects, plan.projectLinks, projectId)),
+      ...linkAll(before.projects, firstSteps),
+      ...linkAll(lastSteps, after.projects),
     ],
-    stepLinks: plan.stepLinks.filter((link) => !isInside(link)),
+    stepLinks: links.stepLinks.filter((link) => !isInside(link)),
+    projectToStepLinks: [...links.projectToStepLinks, ...linkAll(lastSteps, after.steps)],
+    stepToProjectLinks: [...links.stepToProjectLinks, ...linkAll(before.steps, firstSteps)],
   };
 }
 

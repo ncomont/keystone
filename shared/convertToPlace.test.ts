@@ -55,3 +55,28 @@ test('a project without steps becomes an empty place', () => {
   expect(empty.projects.map(({ id }) => id)).toEqual(['trench', 'workshop']);
   expect(empty.projectLinks).toEqual(makeLinks(['trench', 'workshop']));
 });
+
+test('a step that waited for the project now waits for its last steps', () => {
+  const waiting = {
+    ...plan,
+    projectToStepLinks: makeLinks(['workshop', 'duct'], ['garden', 'power']),
+  };
+  const converted = convertToPlace(
+    { ...waiting, projectLinks: [], stepLinks: plan.stepLinks },
+    'workshop',
+  );
+  expect(converted.projectToStepLinks).toEqual(
+    makeLinks(['garden', 'power'], ['walls', 'duct'], ['power', 'duct']),
+  );
+});
+
+test('a step that came before the project now comes before its first steps', () => {
+  const waiting = {
+    ...plan,
+    projectLinks: [],
+    stepToProjectLinks: makeLinks(['duct', 'workshop']),
+  };
+  expect(convertToPlace(waiting, 'workshop').stepToProjectLinks).toEqual(
+    makeLinks(['duct', 'slab']),
+  );
+});

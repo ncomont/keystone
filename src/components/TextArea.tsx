@@ -8,7 +8,7 @@ interface TextAreaProps extends Omit<ComponentProps<'textarea'>, 'value' | 'onCh
 }
 
 /** Keeps browsers and password managers from suggesting anything. */
-const NO_SUGGESTIONS = {
+export const NO_SUGGESTIONS = {
   autoComplete: 'off',
   autoCorrect: 'off',
   writingsuggestions: 'false',

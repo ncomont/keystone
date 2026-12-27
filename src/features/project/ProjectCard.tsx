@@ -34,7 +34,7 @@ export function ProjectCard({ plan, project, place, forecast }: ProjectCardProps
     <div className={styles.card} data-card={project.id}>
       <div className={styles.header}>
         <StatusBadge status={status} isPlain />
-        <ProjectMenu project={project} />
+        <ProjectMenu plan={plan} project={project} offersToWait />
       </div>
       <div className={styles.heading}>
         <TitleField

@@ -55,6 +55,8 @@ small personal challenges with a deadline.
 - **(owner)** Projects can block other projects, and steps can block other steps, drawn as links.
 - **(owner)** A step can also block a step of another project, since real cases exist: the duct under
   the path must be laid before the workshop gets its electricity, without waiting for the gravel.
+- **(owner)** A step can wait for a whole project, and a project for a single step of another one.
+- **(owner)** Picking from a long list must be easy: titles of sections that stand out, and a search.
 - **(owner)** The status of a blocked step cannot be changed freely, and the interface must show it:
   - it can never be marked as done;
   - it can be marked as in progress only if what comes before it is in progress too.

@@ -14,7 +14,7 @@ to read and to change.
 - **The plan is saved as a whole**, with a revision number: an outdated tab cannot overwrite newer
   data.
 - **The domain lives in `shared/`**, without any dependency on React or on the server.
-- **The model is flat**: places, projects, steps, and two lists of links. Items refer to their
+- _Completed by [0009](0009-links-of-any-kind.md)._ **The model is flat**: places, projects, steps, and two lists of links. Items refer to their
   parent by id, so links between steps work the same within a project and across projects.
 - **Two levels only**: projects and steps. A project that outgrows them becomes a place, and its
   steps become projects (`convertToPlace.ts`).

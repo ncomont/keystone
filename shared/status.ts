@@ -1,4 +1,4 @@
-import { blockedBy, blockersOf } from './links.ts';
+import { type LinkedItems, projectRef, stepRef, waitsFor } from './links.ts';
 import { type Link, type Plan, type Project, type Step, type StepStatus, stepsOf } from './plan.ts';
 
 /** Where a project or a step stands. Always computed, never stored. */
@@ -16,15 +16,12 @@ export function isProjectDone(plan: Plan, project: Project): boolean {
 
 export function stepStatus(plan: Plan, step: Step): WorkStatus {
   if (step.status !== 'todo') return step.status;
-  const isBlocked =
-    pendingStepBlockers(plan, step.id).length > 0 ||
-    pendingProjectBlockers(plan, step.projectId).length > 0;
-  return isBlocked ? 'blocked' : 'ready';
+  return hasAny(pendingBlockers(plan, step)) ? 'blocked' : 'ready';
 }
 
 export function projectStatus(plan: Plan, project: Project): WorkStatus {
   if (isProjectDone(plan, project)) return 'done';
-  if (pendingProjectBlockers(plan, project.id).length > 0) return 'blocked';
+  if (hasAny(pendingProjectBlockers(plan, project.id))) return 'blocked';
   const steps = stepsOf(plan, project.id);
   // Every remaining step waits for another project.
   if (steps.length > 0 && availableSteps(plan, project.id).length === 0) return 'blocked';
@@ -37,8 +34,7 @@ export function projectStatus(plan: Plan, project: Project): WorkStatus {
  */
 export function canSetStatus(plan: Plan, step: Step, status: StepStatus): boolean {
   if (status === 'todo' || status === step.status) return true;
-  const steps = pendingStepBlockers(plan, step.id);
-  const projects = pendingProjectBlockers(plan, step.projectId);
+  const { steps, projects } = pendingBlockers(plan, step);
   if (status === 'done') return steps.length + projects.length === 0;
   return (
     steps.every((blocker) => blocker.status === 'in_progress') &&
@@ -57,37 +53,43 @@ export function availableSteps(plan: Plan, projectId: string): Step[] {
   );
 }
 
-export function pendingProjectBlockers(plan: Plan, projectId: string): Project[] {
-  return blockersOf(plan.projects, plan.projectLinks, projectId).filter(
-    (project) => !isProjectDone(plan, project),
-  );
+/** What must be finished before any step of the project. */
+export function pendingProjectBlockers(plan: Plan, projectId: string): LinkedItems {
+  return pending(plan, waitsFor(plan, projectRef(projectId)));
 }
 
-export function pendingStepBlockers(plan: Plan, stepId: string): Step[] {
-  return blockersOf(plan.steps, plan.stepLinks, stepId).filter((step) => !isStepDone(step));
+/** All that a step still waits for, whether by itself or because its whole project does. */
+export function pendingBlockers(plan: Plan, step: Step): LinkedItems {
+  const own = pending(plan, waitsFor(plan, stepRef(step.id)));
+  const ofProject = pendingProjectBlockers(plan, step.projectId);
+  // The same item may block both the step and its project.
+  return {
+    projects: [...new Set([...own.projects, ...ofProject.projects])],
+    steps: [...new Set([...own.steps, ...ofProject.steps])],
+  };
 }
 
-/** Steps of other projects that must be finished before this one. */
-export function outsideBlockers(plan: Plan, step: Step): Step[] {
-  return blockersOf(plan.steps, plan.stepLinks, step.id).filter(
-    ({ projectId }) => projectId !== step.projectId,
-  );
+function pending(plan: Plan, { projects, steps }: LinkedItems): LinkedItems {
+  return {
+    projects: projects.filter((project) => !isProjectDone(plan, project)),
+    steps: steps.filter((step) => !isStepDone(step)),
+  };
 }
 
-/** Steps of other projects that wait for this one. */
-export function outsideBlocked(plan: Plan, step: Step): Step[] {
-  return blockedBy(plan.steps, plan.stepLinks, step.id).filter(
-    ({ projectId }) => projectId !== step.projectId,
-  );
+function hasAny({ projects, steps }: LinkedItems): boolean {
+  return projects.length + steps.length > 0;
 }
 
-/** Pairs of projects linked only through some of their steps. */
+/** Pairs of projects linked only through some of the steps of at least one of them. */
 export function partialLinks(plan: Plan): Link[] {
   const projectIds = new Map(plan.steps.map(({ id, projectId }) => [id, projectId]));
   const links = new Map<string, Link>();
-  for (const stepLink of plan.stepLinks) {
-    const blockerId = projectIds.get(stepLink.blockerId);
-    const blockedId = projectIds.get(stepLink.blockedId);
+  const candidates = [
+    ...plan.stepLinks.map((l) => [projectIds.get(l.blockerId), projectIds.get(l.blockedId)]),
+    ...plan.projectToStepLinks.map((l) => [l.blockerId, projectIds.get(l.blockedId)]),
+    ...plan.stepToProjectLinks.map((l) => [projectIds.get(l.blockerId), l.blockedId]),
+  ];
+  for (const [blockerId, blockedId] of candidates) {
     if (!blockerId || !blockedId || blockerId === blockedId) continue;
     links.set(`${blockerId}>${blockedId}`, { blockerId, blockedId });
   }

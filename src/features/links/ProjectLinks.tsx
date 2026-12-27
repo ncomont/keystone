@@ -1,31 +1,22 @@
 import { CornerDownRight, Hourglass } from 'lucide-react';
 import { useState } from 'react';
-import { blockedBy, blockersOf } from '../../../shared/links.ts';
-import { linkProjects, unlinkProjects } from '../../../shared/operations.ts';
-import type { Plan, Project } from '../../../shared/plan.ts';
-import { canLinkProjects } from '../../../shared/precedence.ts';
+import { projectRef, stepRef } from '../../../shared/links.ts';
+import { type Plan, type Project, stepsOf } from '../../../shared/plan.ts';
 import { Button } from '../../components/Button.tsx';
-import { navigate } from '../../lib/route.ts';
 import { displayName } from '../../lib/text.ts';
-import { usePlanStore } from '../../state/planStore.ts';
-import { type ChoiceGroup, LinkField } from './LinkField.tsx';
+import type { ChoiceGroup } from './choices.ts';
+import { LinkField } from './LinkField.tsx';
 import styles from './ProjectLinks.module.css';
+import { colorOf, useLinkField } from './useLinkField.ts';
 
 /**
  * What a project waits for, and what waits for it. Only shown until one asks to change them: the
  * order of all projects depends on these links.
  */
 export function ProjectLinks({ plan, project }: { plan: Plan; project: Project }) {
-  const change = usePlanStore((store) => store.change);
   const [isEditing, setIsEditing] = useState(false);
-  const blockers = blockersOf(plan.projects, plan.projectLinks, project.id);
-  const blocked = blockedBy(plan.projects, plan.projectLinks, project.id);
-
-  const link = (blockerId: string, blockedId: string) =>
-    change((current) => linkProjects(current, blockerId, blockedId));
-  const unlink = (blockerId: string, blockedId: string) =>
-    change((current) => unlinkProjects(current, blockerId, blockedId), 'Link removed');
-  const open = (projectId: string) => navigate({ projectId });
+  const before = useLinkField(plan, projectRef(project.id), 'before');
+  const after = useLinkField(plan, projectRef(project.id), 'after');
 
   return (
     <section>
@@ -36,64 +27,49 @@ export function ProjectLinks({ plan, project }: { plan: Plan; project: Project }
         </Button>
       </header>
       <div className={styles.links}>
-        {!isEditing && blockers.length + blocked.length === 0 && (
+        {!isEditing && before.items.length + after.items.length === 0 && (
           <p className={styles.none}>Not linked to another project.</p>
         )}
         <LinkField
           icon={<Hourglass size={16} />}
           label="Comes after"
-          items={blockers.map(toItem)}
-          onOpen={open}
-          editing={
-            isEditing
-              ? {
-                  groups: groupByPlace(plan, project, (id) =>
-                    canLinkProjects(plan, id, project.id),
-                  ),
-                  onAdd: (id) => link(id, project.id),
-                  onRemove: (id) => unlink(id, project.id),
-                }
-              : undefined
-          }
+          items={before.items}
+          groups={isEditing ? projectsThenSteps(plan, before.choice) : []}
+          isEditing={isEditing}
         />
         <LinkField
           icon={<CornerDownRight size={16} />}
           label="Comes before"
-          items={blocked.map(toItem)}
-          onOpen={open}
-          editing={
-            isEditing
-              ? {
-                  groups: groupByPlace(plan, project, (id) =>
-                    canLinkProjects(plan, project.id, id),
-                  ),
-                  onAdd: (id) => link(project.id, id),
-                  onRemove: (id) => unlink(project.id, id),
-                }
-              : undefined
-          }
+          items={after.items}
+          groups={isEditing ? projectsThenSteps(plan, after.choice) : []}
+          isEditing={isEditing}
         />
       </div>
     </section>
   );
 }
 
-function groupByPlace(
+/** Whole projects by place, as they are the most common, then the steps of each project. */
+function projectsThenSteps(
   plan: Plan,
-  project: Project,
-  canPick: (projectId: string) => boolean,
+  choice: ReturnType<typeof useLinkField>['choice'],
 ): ChoiceGroup[] {
-  return plan.places
-    .map((place) => ({
-      id: place.id,
+  return [
+    ...plan.places.map((place) => ({
+      id: `place ${place.id}`,
       title: displayName(place),
+      color: place.color,
       choices: plan.projects
-        .filter(({ id, placeId }) => placeId === place.id && id !== project.id && canPick(id))
-        .map(toItem),
-    }))
-    .filter(({ choices }) => choices.length > 0);
-}
-
-function toItem(project: Project) {
-  return { id: project.id, title: displayName(project) };
+        .filter(({ placeId }) => placeId === place.id)
+        .flatMap((other) => choice(projectRef(other.id), displayName(other))),
+    })),
+    ...plan.projects.map((other) => ({
+      id: `project ${other.id}`,
+      title: `Steps of ${displayName(other)}`,
+      color: colorOf(plan, other),
+      choices: stepsOf(plan, other.id).flatMap((step) =>
+        choice(stepRef(step.id), displayName(step)),
+      ),
+    })),
+  ].filter(({ choices }) => choices.length > 0);
 }

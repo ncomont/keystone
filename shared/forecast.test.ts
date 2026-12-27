@@ -104,6 +104,19 @@ describe('projects', () => {
     expect(projects.get('terrace')).toMatchObject({ lateDays: 4, isOverdue: false });
   });
 
+  test('a late project delays the step that waits for it, and not the others', () => {
+    const plan = makePlan({
+      projects: [makeProject('workshop', { dueDate: '2027-01-20' }), makeProject('bedroom')],
+      steps: [
+        makeStep('move', 'bedroom', { dueDate: '2027-01-18' }),
+        makeStep('door', 'bedroom', { dueDate: '2027-01-18' }),
+      ],
+      projectToStepLinks: makeLinks(['workshop', 'move']),
+    });
+    expect(stepForecast(plan, 'move')).toMatchObject({ lateDays: 2, cause: 'workshop' });
+    expect(stepForecast(plan, 'door').lateDays).toBe(0);
+  });
+
   test('are expected to end on their due date, even if their steps end earlier', () => {
     const plan = makePlan({
       projects: [makeProject('bathroom', { dueDate: '2027-02-26' }), makeProject('painting')],

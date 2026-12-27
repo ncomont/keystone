@@ -1,4 +1,4 @@
-import { type ReactNode, type ToggleEvent, useId, useRef, useState } from 'react';
+import { type ReactNode, type ToggleEvent, useId, useLayoutEffect, useRef, useState } from 'react';
 import styles from './Popover.module.css';
 
 const GAP = 6;
@@ -29,6 +29,15 @@ export function Popover(props: PopoverProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
 
+  // Its size is only known once open, and changes with its content.
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    if (!isOpen || !panel) return;
+    const observer = new ResizeObserver(() => keepOnScreen(panel));
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, [isOpen]);
+
   function handleBeforeToggle(event: ToggleEvent) {
     if (event.newState !== 'open' || !triggerRef.current || !panelRef.current) return;
     placeNextTo(panelRef.current, triggerRef.current.getBoundingClientRect(), align);
@@ -56,8 +65,7 @@ export function Popover(props: PopoverProps) {
         onBeforeToggle={handleBeforeToggle}
         onToggle={(event) => {
           setIsOpen(event.newState === 'open');
-          if (event.newState === 'open') keepOnScreen(event.currentTarget);
-          else onClose?.();
+          if (event.newState !== 'open') onClose?.();
         }}
       >
         {isOpen && children(() => panelRef.current?.hidePopover())}
@@ -81,7 +89,6 @@ function placeNextTo(panel: HTMLElement, trigger: DOMRect, align: 'start' | 'end
   });
 }
 
-/** Its width is only known once open. */
 function keepOnScreen(panel: HTMLElement) {
   const max = window.innerWidth - panel.offsetWidth - SCREEN_MARGIN;
   const left = Math.max(SCREEN_MARGIN, Math.min(panel.offsetLeft, max));

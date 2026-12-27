@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { budgetOf } from '../../../shared/budget.ts';
 import { createStep } from '../../../shared/create.ts';
 import type { PlanForecast } from '../../../shared/forecast.ts';
+import { projectRef } from '../../../shared/links.ts';
 import { addStep, type ProjectChanges, updateProject } from '../../../shared/operations.ts';
 import { type Plan, type Project, stepsOf } from '../../../shared/plan.ts';
 import { positionBelow } from '../../../shared/positions.ts';
@@ -19,6 +20,7 @@ import { navigate } from '../../lib/route.ts';
 import { displayName } from '../../lib/text.ts';
 import { usePlanStore } from '../../state/planStore.ts';
 import { StepsFlow } from '../flow/StepsFlow.tsx';
+import { OutsideLinks } from '../links/OutsideLinks.tsx';
 import { ProjectLinks } from '../links/ProjectLinks.tsx';
 import { StepsMap } from '../map/StepsMap.tsx';
 import { ProjectMenu } from './ProjectMenu.tsx';
@@ -105,7 +107,7 @@ export function ProjectSheet({ plan, forecast, project, isOpen, onClosed }: Proj
               onChange={(name) => update({ name })}
             />
             {!isPhone && addStepButton}
-            <ProjectMenu project={project} />
+            <ProjectMenu plan={plan} project={project} offersToWait={!isPhone} />
             <IconButton label="Close project" className={styles.close} onClick={close}>
               {isPhone ? <ChevronLeft size={26} /> : <X size={20} />}
             </IconButton>
@@ -126,9 +128,14 @@ export function ProjectSheet({ plan, forecast, project, isOpen, onClosed }: Proj
               value={project.notes}
               onChange={(notes) => update({ notes })}
             />
-            <div className={styles.delay}>
+            <div className={styles.note}>
               <DelayNote forecast={forecast.projects.get(project.id)} />
             </div>
+            {!isPhone && (
+              <div className={styles.note}>
+                <OutsideLinks plan={plan} item={projectRef(project.id)} />
+              </div>
+            )}
           </div>
         </header>
         {isPhone ? (

@@ -60,7 +60,10 @@ const stepSchema = z.object({
   position: positionSchema,
 });
 
-/** `blockerId` must be finished before `blockedId` can start. */
+/**
+ * `blockerId` must be finished before `blockedId` can start. Each combination of projects and steps has its
+ * own list: a project and a step may have the same id (`convertToPlace.ts`).
+ */
 const linkSchema = z.object({ blockerId: idSchema, blockedId: idSchema });
 
 export const planSchema = z
@@ -70,6 +73,8 @@ export const planSchema = z
     steps: z.array(stepSchema),
     projectLinks: z.array(linkSchema),
     stepLinks: z.array(linkSchema),
+    projectToStepLinks: z.array(linkSchema),
+    stepToProjectLinks: z.array(linkSchema),
   })
   .refine(
     ({ places, projects }) => projects.every((p) => places.some(({ id }) => id === p.placeId)),
@@ -80,7 +85,7 @@ export const planSchema = z
     'Every step must belong to an existing project',
   );
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 /** `revision` increases on every save, so a stale tab cannot overwrite newer data. */
 export const storedPlanSchema = z.object({
@@ -112,11 +117,21 @@ export const INITIAL_PLAN: Plan = {
   steps: [],
   projectLinks: [],
   stepLinks: [],
+  projectToStepLinks: [],
+  stepToProjectLinks: [],
 };
 
 /** Whether two plans hold the very same items. Operations keep those they do not change. */
 export function hasSameItems(a: Plan, b: Plan): boolean {
-  const lists: (keyof Plan)[] = ['places', 'projects', 'steps', 'projectLinks', 'stepLinks'];
+  const lists: (keyof Plan)[] = [
+    'places',
+    'projects',
+    'steps',
+    'projectLinks',
+    'stepLinks',
+    'projectToStepLinks',
+    'stepToProjectLinks',
+  ];
   return lists.every(
     (list) => a[list].length === b[list].length && a[list].every((item, i) => item === b[list][i]),
   );

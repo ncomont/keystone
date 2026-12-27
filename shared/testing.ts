@@ -44,6 +44,8 @@ export function makePlan(content: Partial<Plan>): Plan {
     steps: [],
     projectLinks: [],
     stepLinks: [],
+    projectToStepLinks: [],
+    stepToProjectLinks: [],
     ...content,
   };
 }

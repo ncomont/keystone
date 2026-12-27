@@ -73,6 +73,7 @@ Reuse `src/components/` before writing anything new:
 
 | Need                           | Use                                                                           |
 | ------------------------------ | ----------------------------------------------------------------------------- |
+| Long list to pick from         | `ChoiceList`: sections in the color of their place, and a search              |
 | Menu or small panel            | `Popover` with `MenuItem` and `MenuHeading`. Never a native `<select>`.       |
 | Date                           | `DateField` and `Calendar`. Never a native date input.                        |
 | Amount or duration             | `AmountField`, `DaysField`                                                    |

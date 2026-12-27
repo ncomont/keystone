@@ -1,23 +1,25 @@
 import { Ellipsis, Hourglass, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { linkSteps, removeStep } from '../../../shared/operations.ts';
-import { type Plan, type Step, stepsOf } from '../../../shared/plan.ts';
-import { canLinkSteps } from '../../../shared/precedence.ts';
+import { stepRef } from '../../../shared/links.ts';
+import { removeStep } from '../../../shared/operations.ts';
+import type { Plan, Step } from '../../../shared/plan.ts';
 import buttonStyles from '../../components/Button.module.css';
-import { MenuHeading, MenuItem } from '../../components/MenuItem.tsx';
+import { MenuItem } from '../../components/MenuItem.tsx';
 import { Popover } from '../../components/Popover.tsx';
 import { navigate } from '../../lib/route.ts';
 import { displayName } from '../../lib/text.ts';
 import { usePlanStore } from '../../state/planStore.ts';
+import { ChoiceList } from '../links/ChoiceList.tsx';
+import { useOutsideBlockers } from '../links/useLinkField.ts';
 
 interface StepMenuProps {
   plan: Plan;
   step: Step;
-  /** Whether it offers to wait for a step of another project. */
-  canPickBlocker?: boolean;
+  /** Whether it offers to wait for another project, or for one of its steps. */
+  offersToWait?: boolean;
 }
 
-export function StepMenu({ plan, step, canPickBlocker = false }: StepMenuProps) {
+export function StepMenu({ plan, step, offersToWait = false }: StepMenuProps) {
   return (
     <Popover
       triggerClassName={buttonStyles.icon}
@@ -25,40 +27,23 @@ export function StepMenu({ plan, step, canPickBlocker = false }: StepMenuProps) 
       label="More actions"
       align="end"
     >
-      {(close) => <StepMenuContent {...{ plan, step, canPickBlocker, close }} />}
+      {(close) => <StepMenuContent {...{ plan, step, offersToWait, close }} />}
     </Popover>
   );
 }
 
 function StepMenuContent(props: StepMenuProps & { close: () => void }) {
-  const { plan, step, canPickBlocker, close } = props;
+  const { plan, step, offersToWait, close } = props;
   const change = usePlanStore((store) => store.change);
   const [isPicking, setIsPicking] = useState(false);
-  const candidates = canPickBlocker ? possibleBlockers(plan, step) : [];
+  const blockers = useOutsideBlockers(plan, stepRef(step.id));
 
-  if (isPicking) {
-    return candidates.map(({ project, steps }) => (
-      <section key={project.id}>
-        <MenuHeading>{displayName(project)}</MenuHeading>
-        {steps.map((blocker) => (
-          <MenuItem
-            key={blocker.id}
-            onClick={() => {
-              change((current) => linkSteps(current, blocker.id, step.id));
-              close();
-            }}
-          >
-            {displayName(blocker)}
-          </MenuItem>
-        ))}
-      </section>
-    ));
-  }
+  if (isPicking) return <ChoiceList groups={blockers} close={close} />;
   return (
     <>
-      {candidates.length > 0 && (
+      {offersToWait && blockers.length > 0 && (
         <MenuItem icon={<Hourglass size={16} />} onClick={() => setIsPicking(true)}>
-          Wait for another project’s step…
+          Wait for another project…
         </MenuItem>
       )}
       <MenuItem
@@ -74,15 +59,4 @@ function StepMenuContent(props: StepMenuProps & { close: () => void }) {
       </MenuItem>
     </>
   );
-}
-
-/** Steps of other projects, without those that would create a deadlock. */
-function possibleBlockers(plan: Plan, step: Step) {
-  return plan.projects
-    .filter((project) => project.id !== step.projectId)
-    .map((project) => ({
-      project,
-      steps: stepsOf(plan, project.id).filter((other) => canLinkSteps(plan, other.id, step.id)),
-    }))
-    .filter(({ steps }) => steps.length > 0);
 }

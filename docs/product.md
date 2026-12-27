@@ -4,13 +4,13 @@ What the app does today, and the rules it follows. Update it with every change o
 
 ## Vocabulary
 
-| Word        | Meaning                                                                                |
-| ----------- | -------------------------------------------------------------------------------------- |
-| **Place**   | Where works happen: House, Land, and any other. Has a title, a color and notes.        |
-| **Project** | A set of steps in a place. Has a title, notes and an optional due date.                |
-| **Step**    | A piece of work. Has a title, notes, a status, two amounts, a due date and a duration. |
-| **Link**    | "This must be finished before that starts", between two projects or two steps.         |
-| **Blocker** | What comes first in a link. It is _pending_ until it is done.                          |
+| Word        | Meaning                                                                                    |
+| ----------- | ------------------------------------------------------------------------------------------ |
+| **Place**   | Where works happen: House, Land, and any other. Has a title, a color and notes.            |
+| **Project** | A set of steps in a place. Has a title, notes and an optional due date.                    |
+| **Step**    | A piece of work. Has a title, notes, a status, two amounts, a due date and a duration.     |
+| **Link**    | "This must be finished before that starts", between projects, steps, or one and the other. |
+| **Blocker** | What comes first in a link. It is _pending_ until it is done.                              |
 
 ## Moving around
 
@@ -33,8 +33,8 @@ What the app does today, and the rules it follows. Update it with every change o
 - Hovering a link shows a trash button that removes it.
 - Cards can be dragged freely, and their positions are kept. **Tidy up** arranges them from left to
   right in the order of the work.
-- A **dashed arrow** between two projects means that only some of their steps are linked. It is for
-  information, and is removed from the step concerned.
+- A **dashed arrow** between two projects means that only some of the steps of at least one are linked. It is for
+  information: the link is removed where it is written, on the step or at the top of the project.
 - **New project** asks for the place, unless a place's tab is open. The new card appears below the
   others, with the cursor in its title.
 
@@ -70,8 +70,8 @@ Below 641 px wide, or on a touch screen less than 501 px high, the layout change
   before. Touching one opens it. **Change links** then allows adding and removing them, until **Done**.
 - **A step** rises from the bottom with all its fields. The cross, a pull downwards, a touch outside or the
   back gesture close it. "Add the next step" goes on without closing.
-- **Linking** is picking from a list, under "Comes after" and "Comes before". Steps of the same project come
-  first, then those of the others; projects are grouped by place. Only links that are allowed are offered. Touching a linked item opens it;
+- **Linking** is picking from a list, under "Comes after" and "Comes before". For a step, those of the same project come
+  first, then the other projects, whole or by step. For a project, whole projects come first, by place, then steps. Only links that are allowed are offered. Touching a linked item opens it;
   the menu next to it removes the link.
 - **Timeline** starts in months, with titles above the bars. **To do** opens the step itself.
 
@@ -86,7 +86,7 @@ The user sets a step to _to do_, _in progress_ or _done_. What is displayed is c
 | **In progress** | Set by the user                            | At least one step started                                              |
 | **Done**        | Set by the user                            | All steps done, and there is at least one                              |
 
-What blocks a project blocks all of its steps.
+What blocks a project blocks all of its steps. What blocks one step leaves the rest of its project free.
 
 ### Blocked steps
 
@@ -100,11 +100,17 @@ What blocks a project blocks all of its steps.
 - A project counts as started once one of its steps is.
 - Impossible choices are greyed out in the menu, under "Waiting for ...".
 
-## Links between projects
+## Links across projects
 
 - **Project to project**: drawn on the map of projects.
-- **Step to a step of another project**: from the step's "⋯" menu, "Wait for another project's step…".
-  The card then says "Waits for ..." and the other one "Unlocks ...", each with a button to remove it.
+- **Everything else**: from the "⋯" menu of the project or step that waits, "Wait for another project…". It lists
+  the other projects, each with "The whole project" and its steps:
+  - a step can wait for a step, or for a whole project;
+  - a project can wait for a whole project, or for a single step.
+- A step then says "Waits for ..." or "Unlocks ..." on its card, and a project at its top, with a button to remove
+  the link.
+- The list has a search, which ignores accents and capitals. The title of a project finds all of its steps.
+- A project without steps can be waited for, but is never done: it blocks until steps are added and finished.
 - Anything that would create a deadlock is refused, including one spanning both levels: a step of A
   waiting for a step of B while B as a whole waits for A.
 

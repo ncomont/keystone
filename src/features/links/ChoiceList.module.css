@@ -1,0 +1,57 @@
+.list {
+  display: flex;
+  /* A steady height: the search must not move while the list gets shorter. */
+  flex: 0 1 440px;
+  flex-direction: column;
+  gap: 6px;
+  width: 320px;
+  max-width: 100%;
+  min-height: 0;
+}
+.search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border-radius: var(--radius-s);
+  background: var(--field);
+  color: var(--ink-soft);
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  color: var(--ink);
+}
+.groups {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.group {
+  padding-bottom: 8px;
+}
+/* Stays in view while its choices scroll. */
+.title {
+  position: sticky;
+  top: 0;
+  padding: 7px 10px;
+  border-radius: var(--radius-s);
+  background: var(--tint, var(--field));
+  color: var(--hue-deep);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.none {
+  padding: 10px;
+  color: var(--ink-soft);
+}
+@media (pointer: coarse) {
+  .search input {
+    height: 44px;
+    font-size: 16px;
+  }
+}

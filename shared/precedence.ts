@@ -1,4 +1,4 @@
-import { canLink } from './links.ts';
+import { canLink, type ItemRef, projectRef, stepRef } from './links.ts';
 import type { Link, Plan } from './plan.ts';
 
 /**
@@ -11,12 +11,21 @@ const start = (projectId: string) => `start:${projectId}`;
 const end = (projectId: string) => `end:${projectId}`;
 const step = (stepId: string) => `step:${stepId}`;
 
+/** Whether one can wait for the other without creating a deadlock. */
+export function canLinkItems(plan: Plan, blocker: ItemRef, blocked: ItemRef): boolean {
+  return canLink(
+    precedences(plan),
+    blocker.type === 'project' ? end(blocker.id) : step(blocker.id),
+    blocked.type === 'project' ? start(blocked.id) : step(blocked.id),
+  );
+}
+
 export function canLinkProjects(plan: Plan, blockerId: string, blockedId: string): boolean {
-  return canLink(precedences(plan), end(blockerId), start(blockedId));
+  return canLinkItems(plan, projectRef(blockerId), projectRef(blockedId));
 }
 
 export function canLinkSteps(plan: Plan, blockerId: string, blockedId: string): boolean {
-  return canLink(precedences(plan), step(blockerId), step(blockedId));
+  return canLinkItems(plan, stepRef(blockerId), stepRef(blockedId));
 }
 
 function precedences(plan: Plan): Link[] {
@@ -31,5 +40,13 @@ function precedences(plan: Plan): Link[] {
       blockedId: start(l.blockedId),
     })),
     ...plan.stepLinks.map((l) => ({ blockerId: step(l.blockerId), blockedId: step(l.blockedId) })),
+    ...plan.projectToStepLinks.map((l) => ({
+      blockerId: end(l.blockerId),
+      blockedId: step(l.blockedId),
+    })),
+    ...plan.stepToProjectLinks.map((l) => ({
+      blockerId: step(l.blockerId),
+      blockedId: start(l.blockedId),
+    })),
   ];
 }

@@ -123,6 +123,8 @@ const plan: Plan = {
     ['frame', 'power'],
     ['duct', 'power'],
   ),
+  projectToStepLinks: makeLinks(['garden', 'power']),
+  stepToProjectLinks: makeLinks(['plumbing', 'garden']),
 };
 
 await applyMigrations();

@@ -21,6 +21,9 @@
     overlay 0.14s allow-discrete;
 }
 .panel:popover-open {
+  /* Lets a long list scroll below something that stays in place. */
+  display: flex;
+  flex-direction: column;
   opacity: 1;
   transform: none;
 }

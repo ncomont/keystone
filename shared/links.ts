@@ -1,6 +1,59 @@
-import type { Link } from './plan.ts';
+import type { Link, Plan, Project, Step } from './plan.ts';
 
 /** Links between items of any kind: projects or steps. */
+
+export interface ItemRef {
+  type: 'project' | 'step';
+  id: string;
+}
+
+export const projectRef = (id: string): ItemRef => ({ type: 'project', id });
+export const stepRef = (id: string): ItemRef => ({ type: 'step', id });
+
+/** Where links are kept: `LINK_LISTS[type of the blocker][type of the blocked]`. */
+export const LINK_LISTS = {
+  project: { project: 'projectLinks', step: 'projectToStepLinks' },
+  step: { project: 'stepToProjectLinks', step: 'stepLinks' },
+} as const;
+
+type LinkList = (typeof LINK_LISTS)[ItemRef['type']][ItemRef['type']];
+
+export interface LinkedItems {
+  projects: Project[];
+  steps: Step[];
+}
+
+/** What the item is itself linked to, before it. What its project waits for is left out. */
+export function waitsFor(plan: Plan, { type, id }: ItemRef): LinkedItems {
+  return {
+    projects: blockersOf(plan.projects, plan[LINK_LISTS.project[type]], id),
+    steps: blockersOf(plan.steps, plan[LINK_LISTS.step[type]], id),
+  };
+}
+
+/** What the item is itself linked to, after it. */
+export function unlocks(plan: Plan, { type, id }: ItemRef): LinkedItems {
+  return {
+    projects: blockedBy(plan.projects, plan[LINK_LISTS[type].project], id),
+    steps: blockedBy(plan.steps, plan[LINK_LISTS[type].step], id),
+  };
+}
+
+/** All the links of a plan, without those of the given items. */
+export function withoutLinksOf(plan: Plan, items: ItemRef[]): Pick<Plan, LinkList> {
+  const isGone = (type: ItemRef['type'], id: string) =>
+    items.some((item) => item.type === type && item.id === id);
+  const remaining = (blocker: ItemRef['type'], blocked: ItemRef['type']) =>
+    plan[LINK_LISTS[blocker][blocked]].filter(
+      ({ blockerId, blockedId }) => !isGone(blocker, blockerId) && !isGone(blocked, blockedId),
+    );
+  return {
+    projectLinks: remaining('project', 'project'),
+    stepLinks: remaining('step', 'step'),
+    projectToStepLinks: remaining('project', 'step'),
+    stepToProjectLinks: remaining('step', 'project'),
+  };
+}
 
 interface Item {
   id: string;
@@ -26,10 +79,6 @@ export function canLink(links: Link[], blockerId: string, blockedId: string): bo
 
 export function withoutLink(links: Link[], blockerId: string, blockedId: string): Link[] {
   return links.filter((l) => l.blockerId !== blockerId || l.blockedId !== blockedId);
-}
-
-export function withoutItems(links: Link[], ids: string[]): Link[] {
-  return links.filter((l) => !ids.includes(l.blockerId) && !ids.includes(l.blockedId));
 }
 
 /** Whether `id` is `targetId`, or waits for it directly or through other items. */

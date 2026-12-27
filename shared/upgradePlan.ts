@@ -8,7 +8,9 @@ type Upgrade = (plan: any) => unknown;
  * One entry per older version still supported: `2` turns a version 2 plan into version 3.
  * Never change an entry once the owner has used it; add the next one.
  */
-const UPGRADES: Record<number, Upgrade> = {};
+const UPGRADES: Record<number, Upgrade> = {
+  2: (plan) => ({ ...plan, projectToStepLinks: [], stepToProjectLinks: [] }),
+};
 
 /** Throws rather than guess when the plan is too old, too recent or damaged. */
 export function upgradePlan(

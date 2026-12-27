@@ -1,12 +1,7 @@
 import { ChevronDown } from 'lucide-react';
 import { setStepStatus } from '../../../shared/operations.ts';
 import { type Plan, STEP_STATUSES, type Step } from '../../../shared/plan.ts';
-import {
-  canSetStatus,
-  pendingProjectBlockers,
-  pendingStepBlockers,
-  stepStatus,
-} from '../../../shared/status.ts';
+import { canSetStatus, pendingBlockers, stepStatus } from '../../../shared/status.ts';
 import { MenuHeading, MenuItem } from '../../components/MenuItem.tsx';
 import { Popover } from '../../components/Popover.tsx';
 import { StatusBadge, StatusIcon } from '../../components/StatusBadge.tsx';
@@ -18,10 +13,8 @@ import styles from './StepStatusMenu.module.css';
 export function StepStatusMenu({ plan, step }: { plan: Plan; step: Step }) {
   const change = usePlanStore((store) => store.change);
 
-  const blockers = [
-    ...pendingStepBlockers(plan, step.id),
-    ...pendingProjectBlockers(plan, step.projectId),
-  ];
+  const { steps, projects } = pendingBlockers(plan, step);
+  const blockers = [...steps, ...projects];
 
   return (
     <Popover

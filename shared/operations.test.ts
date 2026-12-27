@@ -1,10 +1,13 @@
 import { expect, test } from 'vitest';
+import { projectRef, stepRef } from './links.ts';
 import {
+  linkItems,
   linkProjects,
   removePlace,
   removeProject,
   removeStep,
   setStepStatus,
+  unlinkItems,
   updateStep,
 } from './operations.ts';
 import { planSchema } from './plan.ts';
@@ -56,4 +59,26 @@ test('refuses data that refers to a missing place or project', () => {
 test('a blocked step cannot be marked as done', () => {
   expect(setStepStatus(plan, 't', 'done')).toBe(plan);
   expect(setStepStatus(plan, 's', 'done').steps[0]?.status).toBe('done');
+});
+
+test('links between a project and a step go with either of them', () => {
+  // The step `a` has the same id as a project, as after turning a project into a place.
+  const linked = makePlan({
+    projects: [makeProject('a'), makeProject('b')],
+    steps: [makeStep('a', 'a'), makeStep('t', 'b')],
+    projectToStepLinks: makeLinks(['a', 't']),
+  });
+  expect(removeStep(linked, 'a').projectToStepLinks).toEqual(makeLinks(['a', 't']));
+  expect(removeStep(linked, 't').projectToStepLinks).toEqual([]);
+  expect(removeProject(linked, 'a').projectToStepLinks).toEqual([]);
+  expect(removeProject(linked, 'b').projectToStepLinks).toEqual([]);
+});
+
+test('links and unlinks a project and a step, in both directions', () => {
+  const [a, t] = [projectRef('a'), stepRef('t')];
+  const free = { ...plan, projectLinks: [], stepLinks: [] };
+  expect(linkItems(free, a, t).projectToStepLinks).toEqual(makeLinks(['a', 't']));
+  expect(linkItems(free, t, a).stepToProjectLinks).toEqual(makeLinks(['t', 'a']));
+  expect(unlinkItems(linkItems(free, t, a), t, a)).toEqual(free);
+  expect(removeStep(linkItems(free, t, a), 't').stepToProjectLinks).toEqual([]);
 });

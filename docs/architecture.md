@@ -47,24 +47,26 @@ Everything else is computed on display, never stored: status, totals, delays, da
 
 ## The domain
 
-| File                | Role                                                                                         |
-| ------------------- | -------------------------------------------------------------------------------------------- |
-| `plan.ts`           | The data model as zod schemas: the single definition for the database, the API and the types |
-| `create.ts`         | New places, projects and steps                                                               |
-| `operations.ts`     | Every change to the plan                                                                     |
-| `convertToPlace.ts` | The one change big enough to have its own file                                               |
-| `links.ts`          | Links between items of any kind: blockers, cycles                                            |
-| `precedence.ts`     | Whether a link would create a deadlock, across both levels                                   |
-| `status.ts`         | Blocked, ready, in progress, done; what a blocked step may do                                |
-| `forecast.ts`       | Expected ends, delays and their causes                                                       |
-| `budget.ts`         | Totals                                                                                       |
-| `drafts.ts`         | Items just created, and whether they are still empty                                         |
-| `positions.ts`      | Where new cards go                                                                           |
-| `dates.ts`          | Calendar days as plain numbers                                                               |
-| `upgradePlan.ts`    | Turns a plan in an older format into the current one                                         |
-| `testing.ts`        | Builders for tests                                                                           |
+| File                | Role                                                                                          |
+| ------------------- | --------------------------------------------------------------------------------------------- |
+| `plan.ts`           | The data model as zod schemas: the single definition for the database, the API and the types  |
+| `create.ts`         | New places, projects and steps                                                                |
+| `operations.ts`     | Every change to the plan                                                                      |
+| `convertToPlace.ts` | The one change big enough to have its own file                                                |
+| `links.ts`          | Links between items of any kind (`ItemRef`): where they are kept, what waits for what, cycles |
+| `precedence.ts`     | Whether a link would create a deadlock, across both levels                                    |
+| `status.ts`         | Blocked, ready, in progress, done; what a blocked step may do                                 |
+| `forecast.ts`       | Expected ends, delays and their causes                                                        |
+| `budget.ts`         | Totals                                                                                        |
+| `drafts.ts`         | Items just created, and whether they are still empty                                          |
+| `positions.ts`      | Where new cards go                                                                            |
+| `dates.ts`          | Calendar days as plain numbers                                                                |
+| `upgradePlan.ts`    | Turns a plan in an older format into the current one                                          |
+| `testing.ts`        | Builders for tests                                                                            |
 
-The model is flat: places, projects, steps, and two lists of links, all referring to each other by id.
+The model is flat: places, projects, steps, and four lists of links, all referring to each other by id. Each list is for
+one combination of projects and steps ([ADR 0009](adr/0009-links-of-any-kind.md)): go through `linkItems`, `unlinkItems`,
+`waitsFor` and `unlocks` rather than picking a list.
 
 ## The interface
 
@@ -77,7 +79,8 @@ The model is flat: places, projects, steps, and two lists of links, all referrin
 - `lib/layout.ts` tells phones and narrow windows from the rest, once for all: `useIsPhone()` and `useIsNarrow()`
   in components, `[data-layout="phone"]` in styles. Do not write a limit again in a media query.
 - On phones, `features/flow/` replaces `features/map/`. `Flow.tsx` is the generic list, `rails.ts` the pure
-  calculation of the order and of the links on the side. `features/links/` picks links from lists.
+  calculation of the order and of the links on the side. `features/links/` picks links from lists, there
+  and in the menus of other devices, and shows those that maps do not draw.
 - `features/step/StepSheet.tsx` shows a step on phones. `StepDetails.tsx` holds the fields, shared with the
   card of the map.
 - `lib/route.ts` is the address. Navigate with `navigate({ ... })`, which keeps the parts not given.
@@ -162,7 +165,8 @@ check them in a browser.
 - **`Escape`** is handled in `ProjectSheet`, before the browser closes the menu, so that one press does
   one thing.
 - **`position: fixed` is relative to an ancestor** that has a `translate`, `transform` or `filter`.
-- **A popover has no width until it is open**: this is why `Popover` keeps it on screen in `onToggle`.
+- **A popover has no width until it is open**: this is why `Popover` keeps it on screen with a
+  `ResizeObserver`, which also covers content that changes size.
 - **React's `autoFocus` does nothing in a popover**, still hidden when its content appears. `TitleField` also sets
   the `autofocus` property, which the browser reads when opening it. It alone puts the cursor in a new title.
 - **Automated browsers** may pause animations while the page is not visible: wait before clicking.

@@ -1,11 +1,7 @@
 import { type Day, toDay } from './dates.ts';
+import type { LinkedItems } from './links.ts';
 import { type Plan, type Project, type Step, stepsOf } from './plan.ts';
-import {
-  isProjectDone,
-  isStepDone,
-  pendingProjectBlockers,
-  pendingStepBlockers,
-} from './status.ts';
+import { isProjectDone, isStepDone, pendingBlockers, pendingProjectBlockers } from './status.ts';
 
 /**
  * When things should happen, and how lateness spreads.
@@ -44,10 +40,10 @@ export function forecastPlan(plan: Plan, today: Day): PlanForecast {
   const steps = new Map<string, Forecast>();
 
   /** When the last of the blockers is expected to end. */
-  function latestBlocker(projectId: string, stepId?: string): Constraint | null {
+  function latestBlocker({ projects, steps }: LinkedItems): Constraint | null {
     return latest([
-      ...pendingProjectBlockers(plan, projectId).map((p) => constraint(p, forProject(p))),
-      ...(stepId ? pendingStepBlockers(plan, stepId).map((s) => constraint(s, forStep(s))) : []),
+      ...projects.map((p) => constraint(p, forProject(p))),
+      ...steps.map((s) => constraint(s, forStep(s))),
     ]);
   }
 
@@ -56,7 +52,7 @@ export function forecastPlan(plan: Plan, today: Day): PlanForecast {
     if (known) return known;
     // Protects against an endless loop, should the file contain a cycle.
     steps.set(step.id, UNKNOWN);
-    const blocker = isStepDone(step) ? null : latestBlocker(step.projectId, step.id);
+    const blocker = isStepDone(step) ? null : latestBlocker(pendingBlockers(plan, step));
     const forecast = forecastStep(step, blocker, today);
     steps.set(step.id, forecast);
     return forecast;
@@ -75,7 +71,12 @@ export function forecastPlan(plan: Plan, today: Day): PlanForecast {
             project.dueDate,
           ),
         }
-      : forecastProject(project, own, latestBlocker(project.id), today);
+      : forecastProject(
+          project,
+          own,
+          latestBlocker(pendingProjectBlockers(plan, project.id)),
+          today,
+        );
     projects.set(project.id, forecast);
     return forecast;
   }
