@@ -3,6 +3,7 @@ import { projectRef, stepRef } from './links.ts';
 import {
   linkItems,
   linkProjects,
+  moveProjects,
   removePlace,
   removeProject,
   removeStep,
@@ -10,7 +11,7 @@ import {
   unlinkItems,
   updateStep,
 } from './operations.ts';
-import { planSchema } from './plan.ts';
+import { hasSameItems, planSchema } from './plan.ts';
 import { makeLinks, makePlan, makeProject, makeStep } from './testing.ts';
 
 const plan = makePlan({
@@ -39,6 +40,12 @@ test('a forbidden link leaves the plan unchanged', () => {
 test('updating a step does not mutate the original plan', () => {
   expect(updateStep(plan, 's', { notes: 'Call first' }).steps[0]?.notes).toBe('Call first');
   expect(plan.steps[0]?.notes).toBe('');
+});
+
+test('moving cards to where they already are changes nothing', () => {
+  const moveTo = (x: number) => moveProjects(plan, new Map([['a', { x, y: 0 }]]));
+  expect(hasSameItems(moveTo(0), plan)).toBe(true);
+  expect(hasSameItems(moveTo(10), plan)).toBe(false);
 });
 
 test('only an empty place can be removed, and never the last one', () => {

@@ -31,8 +31,13 @@ What the app does today, and the rules it follows. Update it with every change o
 - The **"+"** on the right of a card: a click adds the next card, already linked; dragging it onto
   another card links them. Links that would go round in circles are refused.
 - Hovering a link shows a trash button that removes it.
-- Cards can be dragged freely, and their positions are kept. **Tidy up** arranges them from left to
-  right in the order of the work.
+- Cards can be dragged freely, and their positions are kept. Two buttons arrange them, on the map of projects and
+  inside a project:
+  - **Tidy up**: from left to right in the order of the work. What is in the same column can be done at the same
+    time.
+  - **Fill the screen**: balanced columns, centered on each other, whose outline has the proportions of the screen.
+    Linked cards stay close and arrows still go to the right, but a column no longer means "at the same time".
+- Only the cards of the open tab are arranged. They may then cover those of other places in All places.
 - A **dashed arrow** between two projects means that only some of the steps of at least one are linked. It is for
   information: the link is removed where it is written, on the step or at the top of the project.
 - **New project** asks for the place, unless a place's tab is open. The new card appears below the

@@ -73,6 +73,8 @@ one combination of projects and steps ([ADR 0009](adr/0009-links-of-any-kind.md)
 - `App.tsx` reads the route, computes the forecast once, and shows a view plus the open project.
 - `features/map/DependencyMap.tsx` is the generic map, used by both `ProjectsMap` and `StepsMap`. It
   knows about cards and links, not about projects or steps.
+- `features/map/layout.ts` arranges cards in the order of the work, and `fillScreen.ts` in the proportions of the
+  screen. The second compares arrangements by a cost: to change what looks good, change `COST`, not positions.
 - `features/map/Camera.tsx` holds every camera movement. It reacts to what React Flow says (cards measured, view
   fitted, size of the map), never to a delay.
 - `features/project/useGrowFromCard.ts` animates the opening of a project.

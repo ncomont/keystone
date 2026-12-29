@@ -140,13 +140,24 @@ function useFitOnRotation() {
   }, [isPortrait, fitView]);
 }
 
+/** Read when needed: nothing is drawn again when the size changes. */
+export function useMapSize(): () => { width: number; height: number } {
+  const { viewportStore } = useReactFlowStoreApi();
+
+  return () => {
+    const { width, height } = viewportStore.getState();
+    return { width, height };
+  };
+}
+
 /** Shows all of these cards, even if the map does not have them at that place yet. */
 export function useShowCards(): (cards: Node[]) => void {
   const { setViewport } = useReactFlow();
-  const { viewportStore, optionsStore } = useReactFlowStoreApi();
+  const { optionsStore } = useReactFlowStoreApi();
+  const getMapSize = useMapSize();
 
   return (cards) => {
-    const { width, height } = viewportStore.getState();
+    const { width, height } = getMapSize();
     const { minZoom } = optionsStore.getState();
     const { maxZoom, padding } = FIT_OPTIONS;
     const bounds = getNodesBounds(cards);

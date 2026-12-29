@@ -61,6 +61,11 @@ small personal challenges with a deadline.
   - it can never be marked as done;
   - it can be marked as in progress only if what comes before it is in progress too.
 
+### Map
+
+- **(owner)** Cards can be arranged in two ways: in the order of the work, which shows what can be done at the same
+  time, and in an elegant, well distributed way that makes good use of the screen.
+
 ### Budget
 
 - **(owner)** Each step has a budget, and what still has to be priced must be easy to spot.

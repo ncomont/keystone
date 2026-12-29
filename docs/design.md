@@ -30,7 +30,7 @@ at how Apple's own apps solve the same problem.
 11. **Stay quiet when all is well.** Nothing is said about saving unless it fails.
 
 **The owner likes these; do not lose them:** the way links are drawn by dragging, the "+" on cards, and
-the button that tidies up the map.
+the button that tidies up the map, whose columns show what can be done at the same time.
 
 ## Touch
 

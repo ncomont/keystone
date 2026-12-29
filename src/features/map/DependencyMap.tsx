@@ -7,16 +7,17 @@ import {
   useNodesState,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { Workflow } from 'lucide-react';
+import { LayoutDashboard, Workflow } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import type { Link, PlaceColor, Position } from '../../../shared/plan.ts';
 import { CARD_WIDTH } from '../../../shared/positions.ts';
 import { Button } from '../../components/Button.tsx';
-import { Camera, FIT_OPTIONS, useShowCards } from './Camera.tsx';
+import { Camera, FIT_OPTIONS, useMapSize, useShowCards } from './Camera.tsx';
 import { CardActionsContext, CardFrame, type CardNode } from './CardFrame.tsx';
 import styles from './DependencyMap.module.css';
+import { arrangeToFillScreen } from './fillScreen.ts';
 import { LinkEdge, type LinkEdgeType } from './LinkEdge.tsx';
-import { arrange, TYPICAL_CARD_HEIGHT } from './layout.ts';
+import { arrangeInOrder, type Box, TYPICAL_CARD_HEIGHT } from './layout.ts';
 
 const NODE_TYPES = { card: CardFrame };
 const EDGE_TYPES = { link: LinkEdge };
@@ -28,6 +29,9 @@ export interface MapItem {
   color: PlaceColor;
   card: ReactNode;
 }
+
+/** Gives cards a new place. */
+type Arrangement = (boxes: Box[], links: Link[]) => Box[];
 
 interface DependencyMapProps {
   items: MapItem[];
@@ -78,14 +82,15 @@ export function DependencyMap(props: DependencyMapProps) {
     });
   }, [items, setNodes]);
 
-  function handleArrange(): CardNode[] {
+  function handleArrange(arrange: Arrangement): CardNode[] {
     const boxes = nodes.map(({ id, position, measured }) => ({
       id,
       position,
       width: measured?.width ?? CARD_WIDTH,
       height: measured?.height ?? TYPICAL_CARD_HEIGHT,
     }));
-    const positions = arrange(boxes, [...visibleLinks, ...visiblePartialLinks]);
+    const arranged = arrange(boxes, [...visibleLinks, ...visiblePartialLinks]);
+    const positions = new Map(arranged.map(({ id, position }) => [id, position]));
     onMove(positions);
     return nodes.map((node) => ({ ...node, position: positions.get(node.id) ?? node.position }));
   }
@@ -131,8 +136,8 @@ export function DependencyMap(props: DependencyMapProps) {
         <Controls showInteractive={false} className={styles.controls} />
         <Camera items={items} openItemId={openItemId} zoomInAtStart={zoomInAtStart} />
         {items.length > 1 && (
-          <Panel position="bottom-right">
-            <ArrangeButton onArrange={handleArrange} />
+          <Panel position="bottom-right" className={styles.arrange}>
+            <ArrangeButtons onArrange={handleArrange} />
           </Panel>
         )}
         {items.length === 0 && <div className={styles.empty}>{emptyMessage}</div>}
@@ -142,14 +147,25 @@ export function DependencyMap(props: DependencyMapProps) {
 }
 
 /** `onArrange` returns the cards at their new place. */
-function ArrangeButton({ onArrange }: { onArrange: () => CardNode[] }) {
+function ArrangeButtons({ onArrange }: { onArrange: (arrange: Arrangement) => CardNode[] }) {
   const showCards = useShowCards();
+  const getMapSize = useMapSize();
 
   return (
-    <Button onClick={() => showCards(onArrange())}>
-      <Workflow size={16} />
-      Tidy up
-    </Button>
+    <>
+      <Button
+        onClick={() =>
+          showCards(onArrange((boxes, links) => arrangeToFillScreen(boxes, links, getMapSize())))
+        }
+      >
+        <LayoutDashboard size={16} />
+        Fill the screen
+      </Button>
+      <Button onClick={() => showCards(onArrange(arrangeInOrder))}>
+        <Workflow size={16} />
+        Tidy up
+      </Button>
+    </>
   );
 }
 

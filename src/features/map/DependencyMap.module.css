@@ -7,6 +7,11 @@
   background: var(--surface);
   box-shadow: var(--shadow-control);
 }
+.arrange {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 .empty {
   position: absolute;
   inset: 0;

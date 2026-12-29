@@ -141,12 +141,14 @@ function updateItem<T extends { id: string }>(
   return items.map((item) => (item.id === id ? { ...item, ...changes } : item));
 }
 
+/** Items already in place are left as they are, so that there is nothing to undo. */
 function moveItems<T extends { id: string; position: Position }>(
   items: T[],
   positions: Map<string, Position>,
 ): T[] {
   return items.map((item) => {
     const position = positions.get(item.id);
-    return position ? { ...item, position } : item;
+    const isMoved = position && (position.x !== item.position.x || position.y !== item.position.y);
+    return isMoved ? { ...item, position } : item;
   });
 }
